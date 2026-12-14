@@ -25,6 +25,38 @@ class RingService extends EventEmitter {
     this.pending = null;        // { rc: RingRestClient, email } waiting for a 2-step code
     this.events = [];           // recent motion / ding events
     this.lastDing = {};         // camera id -> when its last press was reported (push or history)
+    this.watchPushErrors();
+  }
+
+  // 0.7.224: Ring's push messages couldn't be read ("Public key is not valid for specified curve", dozens a minute): the
+  // push sign-up saved inside the Ring token had gone bad, so doorbell presses only arrived through the 15-second backup.
+  // When that error shows up, drop the saved push sign-up and reconnect — Ring then gets a fresh one. The Ring sign-in stays.
+  // At most once every 6 hours; the same error stack is printed only once a minute.
+  watchPushErrors() {
+    if (RingService._hooked) return; RingService._hooked = true;
+    const orig = console.error.bind(console), self = this; let lastPrint = 0;
+    const bad = (a) => a && (a.code === 'ERR_CRYPTO_ECDH_INVALID_PUBLIC_KEY' || /ERR_CRYPTO_ECDH_INVALID_PUBLIC_KEY|Public key is not valid for specified curve/.test(String(a && (a.stack || a.message) || a)));
+    console.error = function () {
+      const args = Array.prototype.slice.call(arguments);
+      if (args.some(bad)) { self.pushBroken(); if (Date.now() - lastPrint < 60e3) return; lastPrint = Date.now(); }
+      return orig.apply(null, args);
+    };
+  }
+  pushBroken() {
+    if (Date.now() - (this._pushReset || 0) < 6 * 3600e3) return;
+    this._pushReset = Date.now(); this._pushOk = false;
+    console.log('[ring] push messages from Ring can’t be read — signing up for them again (the Ring sign-in stays)');
+    setTimeout(() => {
+      this.saved().forEach((a) => {
+        const t = RingService.withoutPush(a.token); if (t === a.token || !this.accts.get(a.id)) return;
+        this.saveAcct(a.id, { token: t });
+        this.connect(a.id, t).then(() => this.refreshStatus(), (e) => { console.log('[ring] reconnect failed:', e.message || e); });
+      });
+    }, 1000);
+  }
+  // A Ring token is base64 JSON { rt, hid, pnc }; pnc is the push sign-up.
+  static withoutPush(token) {
+    try { const j = JSON.parse(Buffer.from(String(token || ''), 'base64').toString('utf8')); if (!j || typeof j !== 'object' || !j.pnc) return token; delete j.pnc; return Buffer.from(JSON.stringify(j)).toString('base64'); } catch (e) { return token; }
   }
 
   // Saved accounts: [{ id, email, token, pick }]. pick is 'all', a list of Ring camera ids, or null (not chosen yet).
