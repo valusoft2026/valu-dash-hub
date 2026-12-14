@@ -1,0 +1,19 @@
+menu "Valu Dash voice speaker"
+    config VS_LCD
+        bool "Waveshare 2inch ST7789V LCD attached (shows heard text, reply, title / value)"
+        default y
+        help
+            Safe with no screen: the SPI writes go nowhere.
+    config VS_MAX_RECORD_MS
+        int "Longest recording after the wake word (ms)"
+        default 8000
+    config VS_SILENCE_MS
+        int "Silence that ends a recording (ms)"
+        default 700
+    config VS_FALLBACK_HUB
+        string "Hub address to try when the network search gets no answer for 30 s"
+        default ""
+    config VS_TZ
+        string "Time zone (POSIX) until the hub sends its UTC offset"
+        default "EST5EDT,M3.2.0,M11.1.0"
+endmenu

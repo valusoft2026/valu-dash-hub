@@ -1,0 +1,77 @@
+# Valu Dash hub
+#   cp .env.example .env      (change ports there if they're taken)
+#   docker compose up -d --build
+# Internet access through a Cloudflare Tunnel (optional):
+#   put CLOUDFLARE_TUNNEL_TOKEN in .env, then: docker compose --profile internet up -d
+#
+# Host networking: the hub sits on your home network directly (like Home Assistant and Homebridge),
+# so Apple Home can find the cameras and phones get live video. It only opens these ports:
+#   47823 panel · 47824 Amazon sign-in · 47825 live video · 47840+ Apple Home (one per camera)
+#   47830/47831 internal video engine, local only
+services:
+  valu-dash:
+    build: .
+    image: ${VALU_IMAGE:-valu-dash:latest}
+    container_name: valu-dash
+    restart: unless-stopped
+    network_mode: host
+    user: "${PUID:-1000}:${PGID:-1000}"                            # run as your server user, not root
+    environment:
+      - TZ=${TZ:-America/New_York}
+      - PORT=${VALU_PORT:-47823}
+      - VALU_LOGIN_PORT=${VALU_LOGIN_PORT:-47824}
+      - VALU_WEBRTC_PORT=${VALU_WEBRTC_PORT:-47825}
+      - VALU_HOMEKIT_PORT=${VALU_HOMEKIT_PORT:-47840}
+      - G2R_API_PORT=${VALU_ENGINE_PORT:-47830}
+      - G2R_RTSP_PORT=${VALU_RTSP_PORT:-47831}
+      - VALU_IP=${VALU_IP:-}
+    volumes:
+      - ./data:/data                                                # settings, sign-ins, rooms, photos, AI events — back this up
+      - /media:/media:rslave                                        # USB / internal drives for recordings
+      - /mnt:/mnt:rslave                                            # NAS shares (NFS/SMB) for recordings
+    security_opt:
+      - no-new-privileges:true
+
+  # Dash AI voice (optional): speech-to-text (Whisper) and natural voices (Kokoro), both on this server, nothing sent out.
+  #   docker compose --profile voice up -d
+  # Models download on first use and are kept in ./data/voice.
+  voice-stt:
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    container_name: valu-dash-stt
+    profiles: ["voice"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:47850:8000"]
+    volumes:
+      - ./data/voice/hf:/home/ubuntu/.cache/huggingface/hub
+
+  voice-tts:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    container_name: valu-dash-tts
+    profiles: ["voice"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:47851:8880"]
+
+  # Private web search for Dash's research answers (store hours, people, facts, news). Free, no account; only the hub
+  # talks to it (127.0.0.1). Starts with the voice containers.
+  voice-search:
+    image: searxng/searxng:latest
+    container_name: valu-dash-search
+    profiles: ["voice"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:47852:8080"]
+    environment:
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-valu-dash-local-search-only}
+    volumes:
+      - ./build/searxng/settings.yml:/etc/searxng/settings.yml:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: valu-dash-tunnel
+    profiles: ["internet"]
+    restart: unless-stopped
+    network_mode: host
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - valu-dash

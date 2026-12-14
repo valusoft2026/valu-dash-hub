@@ -1,0 +1,104 @@
+{
+  "name": "valu-dash",
+  "productName": "Valu Dash",
+  "version": "0.7.222",
+  "hubBase": 1,
+  "description": "Valu Dash \u2014 home hub (Docker) for Alexa devices, Fire TVs, routines, broadcasts and cameras, plus Mac/Windows apps that connect to it.",
+  "main": "electron/main.js",
+  "author": "Daniel Holmstock",
+  "scripts": {
+    "start": "electron .",
+    "hub": "node server/server.js",
+    "serve": "node server/server.js",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@matter/main": "^0.18.1",
+    "alexa-remote2": "^8.1.1",
+    "hap-nodejs": "^1.2.0",
+    "jpeg-js": "^0.4.4",
+    "onnxruntime-node": "^1.31.1",
+    "qrcode": "^1.5.4",
+    "ring-client-api": "^14.3.0",
+    "three": "^0.181.2",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.valusoft.valudash",
+    "productName": "Valu Dash",
+    "files": [
+      "electron/**",
+      "public/**",
+      "server/**",
+      "build/tray*.png",
+      "build/icon.png",
+      "package.json",
+      "!node_modules/onnxruntime-node/**/*",
+      "!node_modules/onnxruntime-common/**/*",
+      "!node_modules/ffmpeg-for-homebridge/.build/**",
+      "!node_modules/**/*.tar.gz"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "artifactName": "Valu-Dash-${version}-${arch}.${ext}",
+      "notarize": false,
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Valu Dash talks to your home hub and smart devices on your home network.",
+        "NSMicrophoneUsageDescription": "Valu Dash listens when you tap the microphone or turn on Hey Dash.",
+        "NSBonjourServices": [
+          "_http._tcp"
+        ]
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "npmRebuild": false,
+    "dmg": {
+      "artifactName": "Valu-Dash-${version}-${arch}.${ext}"
+    }
+  },
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/valusoft2026/valu-dash-hub"
+  }
+}

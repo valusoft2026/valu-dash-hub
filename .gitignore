@@ -1,0 +1,25 @@
+node_modules/
+dist/
+data/
+.env
+*.zip
+.DS_Store
+# Apple app: build output and the Xcode project are generated (xcodegen generate from apple/project.yml)
+apple/build/
+apple/ValuDash.xcodeproj/
+xcuserdata/
+DerivedData/
+*.ipa
+*.dmg
+*.xcarchive
+
+apple/build-ios/
+apple/build-store/
+
+# voice speaker: Wi-Fi + speaker key stay on this Mac
+firmware/voice-speaker/secrets.env
+firmware/voice-speaker/sdkconfig
+firmware/voice-speaker/build/
+firmware/voice-speaker/managed_components/
+firmware/voice-speaker/sdkconfig.old
+desktop-build/

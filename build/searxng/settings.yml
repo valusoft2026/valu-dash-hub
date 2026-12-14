@@ -1,0 +1,13 @@
+# Valu Dash's private web search (SearXNG). Only the hub uses it, on 127.0.0.1:47852 — nothing is exposed to the network.
+use_default_settings: true
+general:
+  instance_name: "Valu Dash search"
+server:
+  limiter: false
+  image_proxy: false
+  public_instance: false
+search:
+  safe_search: 1
+  formats:
+    - html
+    - json

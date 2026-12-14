@@ -1,0 +1,17 @@
+{
+  "name": "Valu Dash voice speaker",
+  "version": "0.5.2",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 20,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "improv": true,
+      "parts": [
+        { "path": "boot-0.5.2.bin", "offset": 0 },
+        { "path": "valu-speaker-app-0.5.2.bin", "offset": 131072 },
+        { "path": "speech-models-0.5.2.bin", "offset": 6422528 }
+      ]
+    }
+  ]
+}

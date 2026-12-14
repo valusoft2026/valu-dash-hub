@@ -1,0 +1,72 @@
+{
+  "name": "valu-dash-desktop",
+  "productName": "Valu Dash",
+  "version": "1.0.1",
+  "description": "Valu Dash for Windows \u2014 your home hub in its own window, with a tray icon.",
+  "main": "electron/main.js",
+  "author": "Daniel Holmstock",
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.valusoft.valudash",
+    "productName": "Valu Dash",
+    "files": [
+      "electron/**",
+      "public/**",
+      "build/tray*.png",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signtoolOptions": {
+        "sign": "./sign.js",
+        "signingHashAlgorithms": [
+          "sha256"
+        ]
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Valu Dash",
+      "artifactName": "Valu-Dash-Setup-${version}.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "Valu-Dash-${version}-portable.${ext}"
+    }
+  }
+}
