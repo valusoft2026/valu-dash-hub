@@ -62,7 +62,8 @@ class OnvifEvents extends EventEmitter {
   known() { return Object.assign({}, this.store.config.onvifDoorbell || {}); }   // id -> { model, port } once a camera says it is a doorbell (or false)
   sync() {
     const T = this.targets(), ids = new Set(T.map((t) => t.id));
-    this.w.forEach((w, id) => { if (!ids.has(id)) { w.stop = true; this.w.delete(id); } });
+    const now = {}; T.forEach((t) => { now[t.id] = JSON.stringify(t); });
+    this.w.forEach((w, id) => { if (!ids.has(id) || JSON.stringify(w.t) !== now[id]) { w.stop = true; this.w.delete(id); } });   // gone, or its address/password changed (0.7.223)
     T.forEach((t) => { if (!this.w.has(t.id)) { const w = { t, stop: false }; this.w.set(t.id, w); this.run(w).catch(() => {}); } });
   }
   async probe(t) {   // which port answers ONVIF, and is it a doorbell?

@@ -492,6 +492,44 @@ class CameraService extends EventEmitter {
     this.save({ custom }); if (!quiet) this.reload();
     return { id };
   }
+  // 0.7.223: change an added camera's address, port, user name or password without removing it (its id, name,
+  // room, recordings and settings stay). The password is never sent back; an empty one keeps the old one.
+  connInfo(id) {
+    const c = (this.cfg.custom || []).find((x) => x.id === id); if (!c) throw new Error('Only cameras you added have an address to change');
+    let u; try { u = new URL(c.url); } catch (e) { return { id, scheme: '', host: '', port: '', user: '', hasPass: false, path: '', raw: true }; }
+    const scheme = u.protocol.replace(':', '').toLowerCase(), tapo = scheme === 'tapo' && !u.password;
+    return { id, scheme, host: u.hostname, port: u.port || '', user: tapo ? '' : decodeURIComponent(u.username || ''), hasPass: !!(tapo ? u.username : u.password), path: u.pathname + u.search, noUser: scheme === 'tapo' };
+  }
+  setConn(id, b) {
+    const custom = this.cfg.custom, c = custom.find((x) => x.id === id); if (!c) throw new Error('Only cameras you added have an address to change');
+    let u; try { u = new URL(c.url); } catch (e) { throw new Error('This camera’s address can’t be edited here — remove it and add it again'); }
+    const scheme = u.protocol.replace(':', '').toLowerCase(), tapo = scheme === 'tapo' && !u.password;
+    const host = String(b.host == null ? u.hostname : b.host).trim().replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9.\-\[\]:]+$/i.test(host)) throw new Error('Type the camera’s IP address, like 192.168.1.50');
+    const port = String(b.port == null ? u.port : b.port).trim();
+    if (port && !(/^\d{1,5}$/.test(port) && +port > 0 && +port < 65536)) throw new Error('The port is a number, like 554');
+    const oldUser = tapo ? '' : decodeURIComponent(u.username || ''), oldPass = decodeURIComponent((tapo ? u.username : u.password) || '');
+    const user = b.user == null ? oldUser : String(b.user).trim(), pass = b.password ? String(b.password) : oldPass;
+    const n = new URL(c.url); n.hostname = host; n.port = port;
+    if (scheme === 'tapo') { n.username = encodeURIComponent(pass); n.password = ''; }
+    else { n.username = encodeURIComponent(user); n.password = user || pass ? encodeURIComponent(pass) : ''; }
+    const url = n.toString();
+    if (!ALLOWED_URL.test(url)) throw new Error('That camera address isn’t valid');
+    if (url === c.url) return { ok: true, same: true };
+    if (custom.some((x) => x.id !== id && x.url === url)) throw new Error('Another camera already uses that address');
+    c.url = url; this.save({ custom });
+    if (this.subBad) delete this.subBad[id];
+    const k = this.store.config.onvifDoorbell; if (k && k[id]) { delete k[id]; this.store.saveConfig({ onvifDoorbell: k }); }
+    this.reload(); this.emit('update'); return { ok: true };
+  }
+  // after a change: does the camera give a picture now? (go2rtc restarts first)
+  async connTest(id) {
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, i ? 3000 : 4000));
+      try { const r = await fetch(`${G2R_API}/api/frame.jpeg?src=${encodeURIComponent(this.streamName(id))}`, { signal: AbortSignal.timeout(12000) }); if (r.ok && (await r.arrayBuffer()).byteLength > 500) return { picture: true }; } catch (e) { /* not yet */ }
+    }
+    return { picture: false };
+  }
   // 0.7.208: any camera can be removed — an added one is deleted, a Ring one is hidden from Valu Dash (bring it back
   // with restore). Its footage stays unless the person chose to delete it (wipe runs first, from the route).
   remove(id) {

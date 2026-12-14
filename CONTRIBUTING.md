@@ -12,15 +12,12 @@ Thanks for helping. A few things keep the project easy to work on:
 
 ## Contributor License Agreement
 
-Before your first pull request can be merged you'll be asked to sign the project's
-[Contributor License Agreement](CLA.md). A bot comments on your pull request; you sign by replying with this exact line:
+Every pull request has a checkbox for the project's [Contributor License Agreement](CLA.md):
 
-> I have read the CLA Document and I hereby sign the CLA
+> I have read CLA.md and agree to it for this and all my contributions to Valu Dash
 
-It takes a minute and covers all your future contributions. The **CLA** check on the pull request turns green once everyone
-with commits in it has signed (comment `recheck` if it doesn't). Commits must use an email address that belongs to your
-GitHub account, or the bot can't tell they're yours. Signatures are public, on the `cla-signatures` branch. The agreement
-lets the project keep one clear owner, so the hub can stay free while the native apps that use it are sold separately.
+Read the agreement and tick the box. **Pull requests without the box ticked aren't merged.** The agreement lets the project
+keep one clear owner, so the hub can stay free while the native apps that use it are sold separately.
 
 ## Licence
 

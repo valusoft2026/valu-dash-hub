@@ -8530,6 +8530,7 @@ html.mac-native body :is(#_,#drawer).drawer{-webkit-backdrop-filter:none!importa
 .fpcam{min-width:0}.favcam{position:relative;display:block;width:100%;height:100%;padding:0;border:1px solid var(--line2);border-radius:var(--r,22px);overflow:hidden;background:#000;cursor:pointer;color:#fff}.favcam .feed{position:absolute;inset:0;display:block;border-radius:0;aspect-ratio:auto;height:100%}.favcam .feed img,.favcam .feed video{width:100%;height:100%;object-fit:cover}.favcam-n{position:absolute;left:10px;bottom:8px;font-weight:700;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.7);z-index:2}
 /* 0.7.207: the brightness bar is dragged by the code above, never by the hidden slider */
 html body .dc2 .d2-sl{touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none}html body .dc2 .d2-sl input[type="range"]{pointer-events:none}html body .dc2 .d2-sl.dragging{box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 0 2px color-mix(in srgb,var(--acc) 60%,transparent)}
+.camconn{flex-basis:100%;display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}.camconn>span{color:var(--muted);font-size:13px}.camconn>div:last-child{display:flex;flex-wrap:wrap;gap:8px}.camconn .btn{margin:0;height:38px}.camconn-g{display:grid;grid-template-columns:minmax(140px,2fr) minmax(80px,1fr) minmax(120px,2fr) minmax(140px,2fr);gap:8px}.camconn-g label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.camconn-g input{width:100%;box-sizing:border-box;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(0,0,0,.18);color:var(--text);font:inherit;font-size:15px}@media(max-width:700px){.camconn-g{grid-template-columns:1fr 1fr}}
 .camrm{flex-basis:100%;display:grid;gap:6px;margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,80,80,.08);border:1px solid rgba(255,120,120,.35)}.camrm>span{color:var(--muted);font-size:13px}.camrm>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.camrm>div>.btn{height:38px}.camrm .btn{display:inline-flex;align-items:center;gap:6px;margin:0}
 .camgone{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:13px;color:var(--muted)}.camgone b{color:var(--text)}
 /* 0.7.212: zoomed in → the level becomes an obvious one-tap Back to normal */ html body .zoomed .zbtns button.zlvl{background:var(--acc)!important;color:#fff;border-radius:999px!important;padding:0 12px!important;height:36px;align-self:center;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
@@ -8630,6 +8631,30 @@ html body #page .favcam:is(#c1,*):is(#c2,*):is(#c3,*) .feed>:is(img,video,.camfb
 html body #page .favcam:is(#c1,*):is(#c2,*):is(#c3,*) .livepill{top:8px;right:8px;left:auto;bottom:auto;transform:scale(.85);transform-origin:top right}
 html body #page :is(.fpcam.fz-s,.fpcam.fz-xs) .favcam:is(#c1,*):is(#c2,*):is(#c3,*) :is(.livepill,.camsnd,.wl-snd,.csnd){display:none!important}
 html body #page .favcam:is(#c1,*):is(#c2,*):is(#c3,*) .favcam-n{left:10px;bottom:8px;max-width:calc(100% - 60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 0.7.223: readable Live / Go back in time switch and zoom level on any accent; controls on the live video; full screen fills and centres */
+html body :is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn):not(.act){background:rgba(0,0,0,.28)!important;color:#fff!important;box-shadow:none!important;opacity:1!important}
+html body :is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn).act{background:rgba(255,255,255,.94)!important;color:#111!important;box-shadow:0 1px 6px rgba(0,0,0,.25)!important}
+html body :is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > button svg{color:inherit!important}
+html body :is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) .zoomed .zbtns button.zlvl{background:rgba(255,255,255,.94)!important;color:#111!important}
+.feed>.camov{position:absolute;left:12px;right:12px;bottom:12px;top:auto;width:auto;height:auto;z-index:22;display:flex;align-items:flex-end;justify-content:center;gap:10px;pointer-events:none}
+.camov>*{pointer-events:auto}
+#ptzov:empty{display:none}#ptzov{margin-right:auto}
+.camov .ovb{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(20,20,24,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.camov .ovb.on{background:rgba(255,255,255,.94);color:#111}
+.camov .ovb.talk{background:#e5383b;border-color:#ff8a8c;color:#fff;animation:ovtalk 1.4s ease-in-out infinite}
+@keyframes ovtalk{50%{box-shadow:0 0 0 6px rgba(229,56,59,.25)}}
+.ovpad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:3px}
+.ovpad .ovk{display:grid;place-items:center;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(20,20,24,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.ovpad .up{grid-area:1/2}.ovpad .left{grid-area:2/1}.ovpad .right{grid-area:2/3}.ovpad .down{grid-area:3/2}
+.ovpad .ovk:active,.ovpad .ovk.hit{background:rgba(255,255,255,.9);color:#111}
+html body .camfull .feed>button.feedsnd{display:none!important}
+@media(max-width:600px){.camov .ovb span{display:none}.camov .ovb{padding:0 13px}.ovpad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px)}}
+.camfull .feed:is(:fullscreen,:-webkit-full-screen)>:is(iframe,video,img){position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important}
+.camfull .feed:is(:fullscreen,:-webkit-full-screen)>.camov{position:fixed;bottom:24px;left:24px;right:24px;top:auto;width:auto;height:auto}
+.camfull .feed:is(:fullscreen,:-webkit-full-screen) .zbtns{position:fixed!important;top:16px!important;right:16px!important}
+html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn).act :is(span,b,small){color:#111!important}html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn):not(.act) :is(span,b,small){color:#fff!important}
+html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn).act,html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn).act *{-webkit-text-fill-color:#111!important;text-shadow:none!important}html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn):not(.act),html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn):not(.act) *{-webkit-text-fill-color:#fff!important}html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) .zoomed .zbtns button.zlvl{-webkit-text-fill-color:#111!important;text-shadow:none!important}
 </style>
 </head>
 <body>
@@ -11961,7 +11986,9 @@ function camSetupView() {
       (c.kind === 'ring' ? '<label class="chk"><input type="checkbox" data-camset="clips" data-id="' + esc(c.id) + '"' + (c.clips ? ' checked' : '') + '>Save event clips</label>' : '') +
       (c.kind === 'ring' && c.battery ? '<label class="chk"><input type="checkbox" data-camset="wiredOverride" data-id="' + esc(c.id) + '"' + (c.wiredOverride ? ' checked' : '') + '>It’s plugged in</label>' : '') +
       '<button class="iconbtn" data-act="cam-rename" data-id="' + esc(c.id) + '" data-name="' + esc(c.name) + '" aria-label="Rename ' + esc(c.name) + '" title="Rename">' + svg('edit', 15) + '</button>' +
+      (may('manage') && c.kind === 'custom' ? '<button class="iconbtn" data-act="cam-conn" data-id="' + esc(c.id) + '" aria-label="Address and password of ' + esc(c.name) + '" title="Change its IP address, user name or password">' + svg('link', 15) + '</button>' : '') +
       (may('manage') ? '<button class="iconbtn" data-act="cam-rmask" data-id="' + esc(c.id) + '" aria-label="Remove ' + esc(c.name) + '" title="Remove this camera from Valu Dash">' + svg('x', 15) + '</button>' : '') +
+      (S.camConn && S.camConn.id === c.id ? camConnHtml(S.camConn) : '') +
       (S.camRm === c.id ? '<div class="camrm"><b>Remove ' + esc(c.name) + ' from Valu Dash?</b><span>' + (c.kind === 'ring' ? 'It stays in your Ring account; you can bring it back below.' : 'You can add it again later.') + ' What about its recordings?</span><div><button class="btn sm" data-act="cam-remove" data-id="' + esc(c.id) + '">Remove · keep recordings</button>' + (may('deleteFootage') ? '<button class="btn sm danger" data-act="cam-remove" data-wipe="1" data-id="' + esc(c.id) + '">' + svg('trash', 14) + 'Remove · delete recordings</button>' : '') + '<button class="btn sm ghost" data-act="cam-rmno">Cancel</button></div></div>' : '') +
       (!c.canRecord ? '<small class="camrow-note">Battery cameras can’t stream nonstop. Turn on “Save event clips” to keep Ring’s motion and doorbell clips on your drive.</small>' : '') + '</div>';
   }).join('') : '<p class="note">No cameras yet.</p>') +
@@ -12150,6 +12177,19 @@ document.addEventListener('change', function (e) {
   var p = {}, k = el.getAttribute('data-cloud'); p[k] = k === 'folder' || k === 'quality' ? el.value : +el.value;
   cloudSet(el.getAttribute('data-id'), p);
 });
+// 0.7.223: change an added camera's IP, port, user name or password in place (no remove + add again)
+function camConnHtml(k) {
+  if (!k.info) return '<div class="camconn"><span>Loading…</span></div>';
+  var I = k.info, dis = k.busy ? ' disabled' : '';
+  if (I.raw) return '<div class="camconn"><span>This camera’s address can’t be edited here.</span><div><button class="btn sm ghost" data-act="cam-connx">Close</button></div></div>';
+  return '<div class="camconn"><b>Address and sign-in</b><span>' + esc((I.scheme || '').toUpperCase()) + ' camera. Its name, room, recordings and settings stay as they are.</span>' +
+    '<div class="camconn-g">' +
+    '<label>IP address<input id="ccHost" value="' + esc(I.host) + '" autocomplete="off" spellcheck="false" inputmode="decimal"' + dis + '></label>' +
+    '<label>Port<input id="ccPort" value="' + esc(I.port) + '" placeholder="default" inputmode="numeric"' + dis + '></label>' +
+    (I.noUser ? '' : '<label>User name<input id="ccUser" value="' + esc(I.user) + '" autocomplete="off" spellcheck="false" autocapitalize="off"' + dis + '></label>') +
+    '<label>Password<input id="ccPass" type="password" placeholder="' + (I.hasPass ? 'unchanged — type to change' : 'none') + '" autocomplete="new-password"' + dis + '></label>' +
+    '</div><div><button class="btn sm pri" data-act="cam-connsave" data-id="' + esc(k.id) + '"' + dis + '>' + (k.busy ? 'Saving and checking…' : 'Save') + '</button><button class="btn sm ghost" data-act="cam-connx"' + dis + '>Cancel</button></div></div>';
+}
 function driveCard(C) {
   var rec = C.status.recording || {}, D = S.drv = S.drv || {};
   var h = '<section class="card wide"><div class="cardhd"><h2>Where recordings go</h2>' + (rec.ok ? '<span class="pill live"><span class="dot"></span>Recording to ' + esc(rec.path) + '</span>' : '') + '</div>';
@@ -12498,6 +12538,38 @@ function goPage(page, extra) {
   if (page === 'tv') loadTv();
 }
 function backBtn() { var b = S.backTo && S.backTo.page; var names = { home: 'Home', cameras: 'Cameras', activity: 'Activity', settings: 'Settings' }; return '<button class="backbtn" data-act="go-back">' + svg('chevl', 16) + (S.page === 'cam' && S.wallBack && S.wallBack === S.camId ? 'Camera Wall' : names[b] || 'Back') + '</button>'; }
+// 0.7.223: speaker, microphone and pan/tilt ON the live video — like the app's camera panel — so they're there in full screen too
+function ptzOv(id) {
+  var ar = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; },
+    b = function (dir, ic, lbl) { return '<button class="ovk ' + dir + '" data-act="ptz" data-id="' + esc(id) + '" data-dir="' + dir + '" aria-label="' + lbl + '" title="' + lbl + ' (hold to keep moving)">' + ic + '</button>'; };
+  return '<div class="ovpad">' + b('up', ar('M6 15l6-6 6 6'), 'Tilt up') + b('left', ar('M15 6l-6 6 6 6'), 'Pan left') + b('right', ar('M9 6l6 6-6 6'), 'Pan right') + b('down', ar('M6 9l6 6 6-6'), 'Tilt down') + '</div>';
+}
+// 0.7.223: the page is scaled (#page zoom .86–1.22 by density); a camera in full screen kept that scale, so it filled only part
+// of the screen (Chrome: top-left 86%; Safari: pushed down and cut off). Undo the page's scale on the full-screen element.
+(function () {
+  var fix = function () {
+    var f = document.fullscreenElement || document.webkitFullscreenElement;
+    each($$('[data-fsz]'), function (x) { if (x !== f) { x.style.zoom = ''; x.removeAttribute('data-fsz'); } });
+    if (!f || !f.closest || !f.closest('#page')) return;
+    var z = 1, el = f.parentNode; while (el && el.nodeType === 1) { var zz = parseFloat(getComputedStyle(el).zoom); if (zz && isFinite(zz)) z *= zz; el = el.parentNode; }
+    if (Math.abs(z - 1) > .001) { f.style.zoom = String(1 / z); f.setAttribute('data-fsz', '1'); }
+  };
+  document.addEventListener('fullscreenchange', fix); document.addEventListener('webkitfullscreenchange', fix);
+})();
+function camOvHtml(d) {
+  if (d.kind === 'webcam') return '';
+  var PZ = (S.ptzInfo || {})[d.id], snd = camSoundOn();
+  return '<div class="camov"><span id="ptzov">' + (d.kind === 'custom' && PZ && PZ.ptz && may('control') ? ptzOv(d.id) : '') + '</span>' +
+    '<button class="ovb' + (snd ? ' on' : '') + '" data-act="ov-sound" aria-pressed="' + snd + '" title="Speaker">' + svg(snd ? 'volup' : 'mute', 18) + '<span>' + (snd ? 'Speaker on' : 'Speaker') + '</span></button>' +
+    (d.talk && may('control') ? '<button class="ovb' + (S.talk ? ' talk' : '') + '" data-act="ov-talk" data-id="' + esc(d.id) + '" aria-pressed="' + !!S.talk + '" title="Microphone — talk through the camera">' + svg('mic', 18) + '<span>' + (S.talk ? 'Talking…' : 'Microphone') + '</span></button>' : '') + '</div>';
+}
+function camOvSync() {
+  var snd = camSoundOn();
+  each($$('[data-act="ov-sound"]'), function (b) { b.classList.toggle('on', snd); b.setAttribute('aria-pressed', String(snd)); b.innerHTML = svg(snd ? 'volup' : 'mute', 18) + '<span>' + (snd ? 'Speaker on' : 'Speaker') + '</span>'; });
+  each($$('[data-act="cambar-sound"]'), function (b) { b.setAttribute('aria-checked', String(snd)); });
+  each($$('[data-act="ov-talk"]'), function (b) { b.classList.toggle('talk', !!S.talk); b.setAttribute('aria-pressed', String(!!S.talk)); b.innerHTML = svg('mic', 18) + '<span>' + (S.talk ? 'Talking…' : 'Microphone') + '</span>'; });
+  each($$('.camctl .talkbtn'), function (b) { b.classList.toggle('rec-on', !!S.talk); b.innerHTML = svg('mic', 15) + (S.talk ? 'Stop talking' : 'Talk'); });
+}
 function ptzPad(id, info) {
   var b = function (dir, ic, lbl) { return '<button class="tvk ' + dir + '" data-act="ptz" data-id="' + esc(id) + '" data-dir="' + dir + '" aria-label="' + lbl + '">' + ic + '</button>'; }, ar = function (d) { return '<svg viewBox="0 0 24 24" width="22" height="22"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
   return '<section class="gcard ptzbox"><h3>Move camera</h3><div class="ptzrow"><div class="tvpad">' + b('up', ar('M6 15l6-6 6 6'), 'Tilt up') + b('left', ar('M15 6l-6 6 6 6'), 'Pan left') + '<span class="tvk ok" style="pointer-events:none">' + svg('camera', 18) + '</span>' + b('right', ar('M9 6l6 6-6 6'), 'Pan right') + b('down', ar('M6 9l6 6 6-6'), 'Tilt down') + '</div>' +
@@ -12513,7 +12585,7 @@ function pageCam() {
     '<div class="camsw"><label><span>' + svg('volup', 15) + 'Sound</span><button class="sw" role="switch" aria-checked="' + camSoundOn() + '" data-act="cambar-sound" aria-label="Sound"><i></i></button></label><label title="Outline people, animals and vehicles on the video"><span>' + svg('eye', 15) + 'Overlay</span><button class="sw" role="switch" aria-checked="' + !!lp('recBoxes', false) + '" data-act="rec-boxes" aria-label="Overlay"><i></i></button></label></div></div>';
   if (mode === 'rec') return h + '<button class="pbclose" data-act="pb-close" aria-label="Close and go back" title="Close">' + svg('x', 18) + '</button><div id="camview" class="enter">' + recView() + '</div><div class="golive"><button class="gbtn red" data-act="cam-mode" data-mode="live"><i class="ldot w"></i>Back to live</button></div>';
   VZ.live = { s: 1, x: 0, y: 0 };
-  h += '<div class="camfull enter">' + feedHtml(d, true).replace(/<\/span>$/, '<div class="zpad" title="Drag to look around, scroll or pinch to zoom, double-click to reset"></div>' + zoomUI('live') + '</span>') + '</div><div class="camctl big">' +
+  h += '<div class="camfull enter">' + feedHtml(d, true).replace(/<\/span>$/, '<div class="zpad" title="Drag to look around, scroll or pinch to zoom, double-click to reset"></div>' + zoomUI('live') + camOvHtml(d) + '</span>') + '</div><div class="camctl big">' +
     (d.talk && may('control') ? '<button class="btn talkbtn' + (S.talk ? ' rec-on' : '') + '" data-act="cam-talk" data-id="' + esc(d.id) + '" aria-pressed="' + !!S.talk + '">' + svg('mic', 15) + (S.talk ? 'Stop talking' : 'Talk') + '</button>' : '') +
     (S.server && may('export') && d.kind !== 'webcam' ? '<button class="btn' + (S.clip && S.clip.id === d.id ? ' rec-on' : '') + '" data-act="clip" data-id="' + esc(d.id) + '">' + svg(S.clip && S.clip.id === d.id ? 'pause' : 'rec', 15) + (S.clip && S.clip.id === d.id ? 'Stop &amp; save clip' : 'Start clip') + '</button>' : '') +
     (d.light && may('control') ? '<button class="btn" data-act="cam-light" data-id="' + esc(d.id) + '">' + svg('light', 15) + 'Light</button>' : '') +
@@ -12524,7 +12596,7 @@ function pageCam() {
   // pan / tilt right under the camera's own buttons (0.7.122)
   if (d.kind === 'custom') {
     var PZ = S.ptzInfo = S.ptzInfo || {};
-    if (PZ[d.id] === undefined) { PZ[d.id] = null; req('POST', 'api/cameras/ptzinfo', { id: d.id }).then(function (r) { PZ[d.id] = r; if (S.page === 'cam' && S.camId === d.id && r.ptz) { var slot = $('#ptzslot'); if (slot) slot.innerHTML = ptzPad(d.id, r); } }, function () { PZ[d.id] = { ptz: false }; }); }
+    if (PZ[d.id] === undefined) { PZ[d.id] = null; req('POST', 'api/cameras/ptzinfo', { id: d.id }).then(function (r) { PZ[d.id] = r; if (S.page === 'cam' && S.camId === d.id && r.ptz) { var slot = $('#ptzslot'); if (slot) slot.innerHTML = ptzPad(d.id, r); var po = $('#ptzov'); if (po) po.innerHTML = ptzOv(d.id); } }, function () { PZ[d.id] = { ptz: false }; }); }
     h += '<div id="ptzslot">' + (PZ[d.id] && PZ[d.id].ptz ? ptzPad(d.id, PZ[d.id]) : '') + '</div>';
   }
   if (may('control')) {
@@ -15088,6 +15160,12 @@ document.addEventListener('click', function (e) {
       var fl = S.data.favorites, fp = fl.indexOf(id), fq = fp + +a.getAttribute('data-dir');
       if (fp >= 0 && fq >= 0 && fq < fl.length) { fl[fp] = fl[fq]; fl[fq] = id; saveFavs(); } break;
     case 'fullscreen': toggleFull(); break;
+    case 'ov-sound': { var so2 = !camSoundOn(); S.camSound = so2; S.recMuted = !so2; camSoundApply(); liveAuSync(); camOvSync(); haptic(); break; }
+    case 'ov-talk': {   // without redrawing the page, so full screen stays on
+      if (!window.isSecureContext) { toast('Talk needs a secure (https) address — browsers block the microphone on plain http', true); break; }
+      S.talk = !S.talk; if (S.talk && !S.camSound) { S.camSound = true; S.recMuted = false; camSoundApply(); }
+      var lf2 = $('#livefeed'); if (lf2) { var u2 = lf2.getAttribute('src').replace(/&media=[^&]*/, ''); lf2.setAttribute('src', u2 + (S.talk ? '&media=video+audio+microphone' : '')); }
+      liveAuSync(); camOvSync(); haptic(); toast(S.talk ? 'Microphone on — they can hear you' : 'Microphone off'); break; }
     case 'cambar-sound':
       var son = !camSoundOn(); S.camSound = son; S.recMuted = !son; camSoundApply(); liveAuSync(); var rv9 = $('#recv'); if (rv9) rv9.muted = !son;
       a.setAttribute('aria-checked', String(son)); haptic(); break;
@@ -15586,6 +15664,15 @@ document.addEventListener('click', function (e) {
         .then(function () { toast('Camera added'); S.camSetup = null; loadCamSetup(); }, function (er) { toast(er.message, true); }); break;
     case 'cam-rename': var cnm = prompt('New name for this camera (used everywhere, recordings folder too)', a.getAttribute('data-name') || ''); if (!cnm || !cnm.trim()) break;
       req('POST', 'api/cameras/rename', { id: id, name: cnm.trim() }).then(function (r9) { toast('Renamed to “' + cnm.trim() + '”' + (r9 && r9.folder ? ' — recordings stay in the folder “' + r9.folder + '”' : '')); S.camSetup = null; loadCamSetup(); }, function (er) { toast(er.message, true); }); break;
+    case 'cam-conn': if (S.camConn && S.camConn.id === id) { S.camConn = null; renderPage(true); break; }
+      S.camConn = { id: id }; renderPage(true);
+      req('POST', 'api/cameras/conn', { id: id }).then(function (r) { if (S.camConn && S.camConn.id === id) { S.camConn.info = r; renderPage(true); var h0 = $('#ccHost'); if (h0) h0.focus(); } }, function (er) { S.camConn = null; renderPage(true); toast(er.message, true); }); break;
+    case 'cam-connx': S.camConn = null; renderPage(true); break;
+    case 'cam-connsave': { var cc = S.camConn; if (!cc || !cc.info) break;
+      var body = { id: id, host: ($('#ccHost') || {}).value, port: ($('#ccPort') || {}).value };
+      if ($('#ccUser')) body.user = $('#ccUser').value; if ($('#ccPass') && $('#ccPass').value) body.password = $('#ccPass').value;
+      cc.busy = true; renderPage(true);
+      req('POST', 'api/cameras/setconn', body).then(function (r) { S.camConn = null; S.camSetup = null; loadCamSetup(); toast(r.same ? 'Nothing changed' : r.picture ? 'Saved — the camera is answering' : 'Saved, but no picture yet. Check the IP address and password', !r.same && !r.picture); }, function (er) { cc.busy = false; renderPage(true); toast(er.message, true); }); break; }
     case 'cam-rmask': S.camRm = id; renderPage(true); break;
     case 'cam-rmno': S.camRm = null; renderPage(true); break;
     case 'cam-remove': { var wipe = a.getAttribute('data-wipe') === '1'; a.disabled = true; req('POST', 'api/cameras/remove', { id: id, wipe: wipe }).then(function (r) { S.camRm = null; toast(wipe ? (r.wiped ? 'Camera and its recordings removed' : 'Camera removed — its recordings couldn’t be deleted') : 'Camera removed · recordings kept'); S.camSetup = null; loadCamSetup(); }, function (er) { a.disabled = false; toast(er.message, true); }); break; }

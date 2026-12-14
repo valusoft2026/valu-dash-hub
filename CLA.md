@@ -2,7 +2,7 @@
 
 Thank you for contributing to Valu Dash Hub (the "Project"), owned by Daniel Holmstock, doing business as Valusoft ("Owner", "we", "us").
 
-This agreement states the rights you give with your contributions. It protects you as a contributor as well as the Owner and the Project's users. You keep the copyright in your contributions and may use them for any other purpose. By signing, you accept these terms for your present and future contributions to the Project.
+This agreement states the rights you give with your contributions. It protects you as a contributor as well as the Owner and the Project's users. You keep the copyright in your contributions and may use them for any other purpose. By ticking the box in your pull request, you accept these terms for your present and future contributions to the Project.
 
 ## 1. Definitions
 
@@ -42,10 +42,10 @@ You are not expected to provide support for your Contributions, except as far as
 
 You agree to tell the Owner about any facts or circumstances you become aware of that would make these statements inaccurate in any respect.
 
-## How to sign
+## How to agree
 
-Post this comment on your pull request, from the GitHub account that made the commits:
+Tick this box in the description of your pull request, from the GitHub account that made the commits:
 
-> I have read the CLA Document and I hereby sign the CLA
+> I have read CLA.md and agree to it for this and all my contributions to Valu Dash
 
-You sign once; it covers your later contributions too. Your GitHub user name and ID, the comment's ID and date, and the pull request number are saved publicly in this repository, on the `cla-signatures` branch, as the record of your signature.
+The pull request, with the ticked box, is the public record of your agreement.
