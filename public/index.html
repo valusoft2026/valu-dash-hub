@@ -8668,6 +8668,8 @@ html body:is(#h1,*):is(#h2,*):is(#h3,*):is(#h4,*):is(#h5,*):is(#h6,*):is(#h7,*):
 .cr-guide kbd{display:inline-block;min-width:18px;padding:0 5px;border-radius:5px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);font:700 11px inherit;text-align:center}
 html body:is(#g1,*):is(#g2,*):is(#g3,*):is(#g4,*):is(#g5,*):is(#g6,*):is(#g7,*):is(#g8,*) .cr-gf button.act{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border-color:#fff!important}
 html body:is(#g1,*):is(#g2,*):is(#g3,*):is(#g4,*):is(#g5,*):is(#g6,*):is(#g7,*):is(#g8,*) .cr-gf button:not(.act){color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* 0.7.230: the sequence step's device box is wide enough to read which one it is ("Basement LED 1 (plug, Govee direct)") */
+select.inp.sqdev{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:none!important}
 </style>
 </head>
 <body>
@@ -11060,13 +11062,13 @@ function sqDayPick(path, days) { var D = days && days.length ? days.slice().sort
   return '<div class="sqdays" role="group" aria-label="Days">' + SQ_DAYS.map(function (d, i) { var on = !days || !days.length || days.indexOf(i) >= 0; return '<button class="' + (on ? 'act' : '') + '" data-act="sq-day" data-path="' + path + '" data-v="' + i + '" aria-pressed="' + on + '" title="Tap to ' + (on ? 'skip' : 'add') + ' this day">' + d + '</button>'; }).join('') + '<span class="sqdaylab">' + lab + '</span></div>'; }
 function sqWhereSel(p, v) { return sqSel(p, v, [['inside', 'Inside'], ['outside', 'Outside'], ['both', 'Inside and outside'], ['either', 'Inside or outside']]); }
 function sqOpSel(p, v) { return sqSel(p, v, [['<=', 'at or below'], ['>=', 'at or above'], ['<', 'below'], ['>', 'above']]); }
-function sqDevSel(p, v, f) { var L = sqDevs(f); return sqSel(p, v, [['', 'Choose…']].concat(L.map(function (d) { return [d.id, d.kind === 'group' ? d.name + ' — group (' + ((d.members || []).length) + ')' : d.name + sqDevWhat(d)]; }))); }
+function sqDevSel(p, v, f) { var L = sqDevs(f); return sqSel(p, v, [['', 'Choose…']].concat(L.map(function (d) { return [d.id, d.kind === 'group' ? d.name + ' — group (' + ((d.members || []).length) + ')' : d.name + sqDevWhat(d)]; }))).replace('<select class="inp"', '<select class="inp sqdev"'); }
 // What a device in the list really is: its room and what controls it — so two things with the same name can be told apart.
 function sqDevWhat(d) {
   var rm = ((S.data.rooms || []).filter(function (r) { return r.id === d.room; })[0] || {}).name, id = String(d.id || ''), mk = String(d.maker || d.altMaker || '').trim();
   var via = /^pc:/.test(id) || d.kind === 'computer' ? 'computer (helper / wake-on-LAN)' : d.direct ? ({ govee: 'Govee', wled: 'WLED', meross: 'Meross', smartthings: 'SmartThings', lifx: 'LIFX', matter: 'Matter', hue: 'Hue', kasa: 'Kasa' }[d.direct] || d.direct) + ' direct' : (mk && !/^amazon$/i.test(mk) ? mk + ' via Alexa' : 'Alexa');
   var ty = { light: 'light', plug: 'plug', switch: 'switch', fan: 'fan', lock: 'lock', thermostat: 'thermostat', echo: 'speaker', tv: 'TV', sensor: 'sensor' }[d.type] || d.type || '';
-  return '  —  ' + [rm, ty, via].filter(Boolean).join(' · ');
+  return (ty ? ' (' + ty + ', ' + via + ')' : ' (' + via + ')') + (rm ? '  —  ' + rm : '');   // 0.7.230: kind first, so a cut-off box still shows plug or WLED light
 }
 function sqStates(id) { var d = (S.data.devices || []).filter(function (x) { return x.id === id; })[0]; if (!d) return [['on', 'on'], ['off', 'off']]; if (d.type === 'lock') return d.kind === 'garage' ? [['open', 'open'], ['closed', 'closed']] : [['locked', 'locked'], ['unlocked', 'unlocked']]; if (d.type === 'sensor') return [['open', 'open'], ['closed', 'closed'], ['motion', 'sensing motion']]; return [['on', 'on'], ['off', 'off']]; }
 function sqRow(kind, i, body) { return '<div class="sqrow"><div class="sqrb">' + body + '</div><div class="sqrx">' + (kind === 'actions' ? '<button class="iconbtn" aria-label="Move up" data-act="sq-mv" data-k="' + kind + '" data-i="' + i + '" data-d="-1">' + svg('chevu', 14) + '</button><button class="iconbtn" aria-label="Move down" data-act="sq-mv" data-k="' + kind + '" data-i="' + i + '" data-d="1">' + svg('chevd', 14) + '</button>' : '') + '<button class="iconbtn" aria-label="Remove" data-act="sq-del" data-k="' + kind + '" data-i="' + i + '">' + svg('x', 14) + '</button></div></div>'; }
@@ -14290,7 +14292,7 @@ function peopleCard() {
     var u = P.users.filter(function (x) { return x.username === ed; })[0] || { username: '', name: '', role: 'member', perms: P.roles.filter(function (r) { return r.id === 'member'; })[0].perms, isNew: true };
     h += '<div class="person-ed"><h3>' + (u.isNew ? 'New person' : 'Edit ' + esc(u.name)) + '</h3><div class="recopts">' +
       '<label class="field"><span>Name</span><input class="inp" id="pe-name" value="' + esc(u.name) + '"></label>' +
-      '<label class="field"><span>Username</span><input class="inp" id="pe-user" value="' + esc(u.username) + '"' + (u.isNew ? '' : ' disabled') + ' autocomplete="off"></label>' +
+      '<label class="field"><span>Username (to sign in)</span><input class="inp" id="pe-user" value="' + esc(u.username) + '" data-orig="' + (u.isNew ? '' : esc(u.username)) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
       '<label class="field"><span>' + (u.isNew ? 'Password' : 'New password (leave blank to keep)') + '</span><input class="inp" id="pe-pw" type="password" autocomplete="new-password"></label></div>' +
       '<label class="field"><span>Role</span><select class="inp" id="pe-role" data-input="role-pick">' + P.roles.map(function (r) { return '<option value="' + r.id + '"' + (r.id === u.role ? ' selected' : '') + '>' + esc(ROLE_INFO[r.id][0] + ' — ' + ROLE_INFO[r.id][1]) + '</option>'; }).join('') + '</select></label>' +
       '<div class="permgrid">' + Object.keys(P.perms).map(function (k) { return '<label class="chk"><input type="checkbox" data-perm="' + k + '"' + (u.perms.indexOf(k) >= 0 ? ' checked' : '') + (u.role === 'owner' ? ' disabled' : '') + '>' + esc(P.perms[k]) + '</label>'; }).join('') + '</div>' +
@@ -15542,8 +15544,9 @@ document.addEventListener('click', function (e) {
     case 'person-save':
       var perms = []; each($$('[data-perm]'), function (c) { if (c.checked) perms.push(c.getAttribute('data-perm')); });
       var lim = $('#pe-limit') && $('#pe-limit').checked;
-      req('POST', 'api/users/save', { username: $('#pe-user').value, name: $('#pe-name').value, password: $('#pe-pw').value, role: $('#pe-role').value, perms: perms, group: ($('#pe-group') || {}).value || '', allowDevices: lim || $('#pe-role').value === 'guest' ? picked('ped') : null, allowRoutines: $('#pe-group') ? picked('per') : null, expires: ($('#pe-exp') || {}).value || '' })
-        .then(function () { toast('Saved'); S.personEdit = null; S.peGroup = undefined; S.people = null; renderPage(true); }, function (er) { toast(er.message, true); }); break;
+      var peU = $('#pe-user'), peFrom = peU.getAttribute('data-orig') || '', peTo = peU.value.trim();
+      (peFrom && peTo !== peFrom ? req('POST', 'api/users/rename', { username: peFrom, newUsername: peTo }) : Promise.resolve()).then(function () { return req('POST', 'api/users/save', { username: peTo, name: $('#pe-name').value, password: $('#pe-pw').value, role: $('#pe-role').value, perms: perms, group: ($('#pe-group') || {}).value || '', allowDevices: lim || $('#pe-role').value === 'guest' ? picked('ped') : null, allowRoutines: $('#pe-group') ? picked('per') : null, expires: ($('#pe-exp') || {}).value || '' }); })
+        .then(function () { toast(peFrom && peTo !== peFrom ? 'Saved — sign in as “' + peTo + '” from now on' : 'Saved'); S.personEdit = null; S.peGroup = undefined; S.people = null; renderPage(true); }, function (er) { toast(er.message, true); }); break;
     case 'person-2fa-reset': { var pu = a.getAttribute('data-user'); if (!confirm('Turn off two-step sign-in for ' + pu + '? Do this only if they lost their phone and recovery codes.')) break; req('POST', 'api/users/2fa-reset', { username: pu }).then(function () { S.people = null; toast('Two-step sign-in is off for ' + pu); renderPage(true); }, function (er) { toast(er.message, true); }); break; }
     case 'person-remove':
       if (S.delArm !== a.getAttribute('data-user')) { S.delArm = a.getAttribute('data-user'); toast('Tap ✕ again to remove ' + S.delArm); break; }

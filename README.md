@@ -5,7 +5,8 @@ cameras — with 24/7 recording, AI detection (people, vehicles, animals, packag
 browser. Free and open source under the **GNU AGPL-3.0**.
 
 - **Hub + web app:** this repository (free).
-- **Windows app:** this repository, `desktop/` + `build-win.ps1` (free).
+- **Windows app:** this repository, `desktop/` + `build-win.ps1` (free). Download it from Releases.
+- **Android / Fire TV / Fire tablet app:** this repository, `android/` (free). Download the APK from Releases.
 - **iPhone, iPad and Mac apps:** on the App Store (paid) — native shells for this hub with notifications, a full-screen
   camera panel and the Mac menu bar. They are not part of this repository.
 
@@ -111,7 +112,7 @@ Google Home only accepts cameras through a cloud account link, so it can't work 
 
 ## People and permissions
 
-Settings → People. Roles: **Owner** (everything), **Admin** (everything except changing the owner), **Member** (control, broadcast, cameras, playback, export), **Resident** (control and live cameras), **Viewer** (live cameras only). You can switch individual permissions on or off for anyone: deleting recordings, adding devices, signing in from outside the home, and so on.
+Settings → People & security. Roles: **Owner** (everything), **Admin** (everything except changing the owner), **Member** (everything except Settings), **Resident** (control, broadcast and live cameras), **Viewer** (live cameras only), **Guest** (only the devices you pick, until a date). Anyone can be renamed, the owner included. You can switch individual permissions on or off for anyone: deleting recordings, adding devices, signing in from outside the home, and so on.
 
 ## On your phone
 
@@ -173,8 +174,8 @@ Home → **3D House** builds the house from the Home Map's rooms and device posi
 
 ## Contributing
 
-Pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Before your first pull request is merged you'll be
-asked to sign the Contributor License Agreement (a bot posts the link on the pull request).
+Pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Each pull request must tick the box agreeing to the
+Contributor License Agreement ([CLA.md](CLA.md)).
 
 ## License
 

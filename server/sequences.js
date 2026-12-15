@@ -218,7 +218,15 @@ class Sequences extends EventEmitter {
     switch (a.a) {
       case 'device': { const d = dev(a.id), p = {}; ['on', 'level', 'color', 'kelvin'].forEach((k) => { if (a[k] != null) p[k] = a[k]; }); if (p.level != null && p.on == null) p.on = true;
         if (a.scene && a.on !== false && this.scene) { this.mark(d.id, { on: true }); await this.scene(d.id, a.scene); if (p.level != null) await this.control(d.id, { on: true, level: p.level }); return d.name + ' · ' + (a.scene.name || 'scene'); }
-        try { await this.control(d.id, p); } catch (e) { throw new Error(d.name + ': ' + e.message); } this.mark(d.id, p); return d.name; }
+        // 0.7.229: a light that has just been powered (WLED behind a plug that an earlier step turned on) needs ~5–10 s to start —
+        // "isn't answering" gets two more tries, 5 and 10 seconds later, before the step counts as failed
+        for (let tr = 0; ; tr++) {
+          try { await this.control(d.id, p); break; } catch (e) {
+            if (tr < 2 && /answer|timed? ?out|timeout|EHOSTUNREACH|ECONNREFUSED|ECONNRESET|offline|unreachable/i.test(e.message || '')) { await new Promise((r) => setTimeout(r, tr ? 10000 : 5000)); continue; }
+            throw new Error(d.name + ': ' + e.message + (tr ? ' (tried ' + (tr + 1) + ' times)' : ''));
+          }
+        }
+        this.mark(d.id, p); return d.name; }
       case 'leftoff': {   // turn off exactly what was left on
         const ids = (this.leftCtx && this.leftCtx[from]) || []; if (!ids.length) return 'nothing was left on';
         await Promise.all(ids.map((id) => this.control(id, { on: false }).catch(() => {}))); this.leftCtx[from] = [];

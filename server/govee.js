@@ -99,6 +99,15 @@ Govee.prototype.cloudSync = async function (devices) {
   const cands = (devices || []).filter((x) => !/^(echo|camera|lock|thermostat)$/.test(x.type || '') && !/^(grp|seq|gv):/.test(x.id));
   const fuzzy = (gn) => { const gw = words(gn); if (!gw.length) return null; const hits = cands.filter((x) => { const dw = words(x.name).concat(words(x.altName)); return gw.every((w) => dw.includes(w)) && dw.filter((w) => /^\d+$/.test(w)).every((n) => gw.includes(n)); }); return hits.length === 1 ? hits[0] : null; };
   list.forEach((g) => { const d = cands.find((x) => norm(x.name) === norm(g.deviceName) && /govee/i.test(x.maker || '')) || cands.find((x) => norm(x.name) === norm(g.deviceName)) || fuzzy(g.deviceName); if (d && !map[d.id]) map[d.id] = { sku: g.sku, device: g.device, name: g.deviceName }; });
+  // 0.7.229: keep earlier matches. The check 2 minutes after the hub starts (and every 6 hours) ran while Alexa's list wasn't
+  // loaded yet, so Curtain / Icicle / Permanent Lights lost their match and the Christmas sequence failed with "That light isn't
+  // matched to your Govee account". A match is only dropped when its Govee device is gone or now belongs to another device.
+  const prev = this.store.config.goveeCloud || {}, ids = new Set((devices || []).map((x) => x.id));
+  Object.entries(prev).forEach(([id, m]) => {
+    if (m.own || /^gv:/.test(id) || map[id] || !list.some((g) => g.device === m.device)) return;
+    if (Object.entries(map).some(([oid, x]) => x.device === m.device && oid !== id && ids.has(oid))) return;
+    const g = list.find((x) => x.device === m.device); map[id] = { sku: g.sku, device: g.device, name: g.deviceName };
+  });
   // 0.7.188: a Govee device Alexa doesn't list (or that no device matched) still gets its own button, controlled through Govee only
   list.forEach((g) => { if (!Object.values(map).some((m) => m.device === g.device)) map['gv:' + g.device] = { sku: g.sku, device: g.device, name: g.deviceName, own: true, kind: /socket|plug/i.test(g.type || '') ? 'plug' : 'light' }; });
   this.store.saveConfig({ goveeCloud: map });

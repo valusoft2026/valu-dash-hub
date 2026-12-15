@@ -1,7 +1,7 @@
 {
   "name": "valu-dash-desktop",
   "productName": "Valu Dash",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Valu Dash for Windows \u2014 your home hub in its own window, with a tray icon.",
   "main": "electron/main.js",
   "author": "Daniel Holmstock",

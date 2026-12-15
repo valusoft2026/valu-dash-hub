@@ -144,7 +144,10 @@ const Sequences = require('./sequences');
 const seqs = new Sequences({ store, rooms: () => store.layout.rooms || [], devices: () => shown().visible.concat(shown().hidden), routines: () => (alexa.status.mode === 'live' ? alexa.routineList() : []),
   control: (id, patch) => routes['POST /api/device']({ id, patch }, { sess: null }), routine: (id) => alexa.runRoutine(String(id)),
   scene: async (id, sc) => {   // a device's own scene: Govee scene, WLED preset/effect, LIFX effect, or a saved look
-    if (sc.k === 'govee') { await govee.cloudScene(sc.dev || id, sc.v, !!sc.diy); alexa.setState(id, { on: true }, 45000); push(); return; }
+    if (sc.k === 'govee') {
+      // 0.7.229: no Govee match right now → still turn the light on (through Alexa or whatever controls it) instead of failing the step
+      if (!govee.cloudHas(sc.dev || id) && !govee.cloudHas(id)) { console.log('[seq] Govee scene skipped for', id, '— not matched to the Govee account; turning it on instead'); return routes['POST /api/device']({ id, patch: { on: true } }, { sess: null }); }
+      await govee.cloudScene(govee.cloudHas(sc.dev || id) ? (sc.dev || id) : id, sc.v, !!sc.diy); alexa.setState(id, { on: true }, 45000); push(); return; }
     if (sc.k === 'wled') return routes['POST /api/device']({ id, patch: { on: true, preset: +sc.v } }, { sess: null });
     if (sc.k === 'wledfx') return routes['POST /api/device']({ id, patch: { on: true, effect: +sc.v } }, { sess: null });
     if (sc.k === 'lifx') return routes['POST /api/lifx/effect']({ id, fx: sc.v }, { sess: null });
@@ -680,7 +683,7 @@ const NEED = {
   'POST /api/cameras/settings': 'manage', 'POST /api/cameras/conn': 'manage', 'POST /api/cameras/setconn': 'manage', 'POST /api/cameras/rename': 'manage', 'GET /api/cameras/archive': 'playback', 'POST /api/cameras/archive': 'deleteFootage', 'GET /api/setup/suggest': 'manage', 'POST /api/places/contacts': 'manage', 'POST /api/webcams': 'manage',
   'POST /api/connect': 'admin', 'POST /api/disconnect': 'admin', 'POST /api/ring/signin': 'admin', 'POST /api/ring/verify': 'admin', 'POST /api/ring/signout': 'admin', 'POST /api/ring/pick': 'admin', 'GET /api/ring/accounts': 'admin',
   'POST /api/recording': 'admin', 'GET /api/update': 'admin', 'POST /api/update/check': 'admin', 'POST /api/update/install': 'admin', 'GET /api/cloud': 'admin', 'GET /api/cloud/plans': 'admin', 'POST /api/cloud/auth/start': 'admin', 'POST /api/cloud/auth/finish': 'admin', 'POST /api/cloud/icloud/start': 'admin', 'POST /api/cloud/icloud/code': 'admin', 'POST /api/cloud/icloud/renew': 'admin', 'POST /api/cloud/target': 'admin', 'POST /api/cloud/remove': 'admin', 'POST /api/cloud/test': 'admin', 'POST /api/cloud/folders': 'admin', 'POST /api/cloud/mkdir': 'admin', 'POST /api/cloud/speedtest': 'admin', 'POST /api/settings/internet': 'admin', 'POST /api/setup/complete': 'admin', 'POST /api/location': 'admin',
-  'POST /api/newsfeed': 'admin', 'POST /api/client/remove': 'admin', 'GET /api/users': 'admin', 'POST /api/auth/switch-setting': 'admin', 'POST /api/users/save': 'admin', 'POST /api/users/2fa-reset': 'admin', 'POST /api/users/remove': 'admin', 'POST /api/guestgroups/save': 'admin', 'POST /api/guestgroups/remove': 'admin', 'POST /api/home': 'admin', 'POST /api/property': 'admin', 'POST /api/house/modelset': 'manage', 'GET /api/netinfo': 'admin', 'POST /api/dnscheck': 'admin', 'GET /api/demo-account': 'admin', 'POST /api/demo-account': 'admin', 'POST /api/alexa/refresh': 'manage', 'POST /api/alexa/remove': 'manage', 'POST /api/groups/save': 'manage', 'POST /api/groups/remove': 'manage', 'POST /api/computers/adopt': 'admin', 'POST /api/routine/hide': 'manage'
+  'POST /api/newsfeed': 'admin', 'POST /api/client/remove': 'admin', 'GET /api/users': 'admin', 'POST /api/auth/switch-setting': 'admin', 'POST /api/users/save': 'admin', 'POST /api/users/rename': 'admin', 'POST /api/users/2fa-reset': 'admin', 'POST /api/users/remove': 'admin', 'POST /api/guestgroups/save': 'admin', 'POST /api/guestgroups/remove': 'admin', 'POST /api/home': 'admin', 'POST /api/property': 'admin', 'POST /api/house/modelset': 'manage', 'GET /api/netinfo': 'admin', 'POST /api/dnscheck': 'admin', 'GET /api/demo-account': 'admin', 'POST /api/demo-account': 'admin', 'POST /api/alexa/refresh': 'manage', 'POST /api/alexa/remove': 'manage', 'POST /api/groups/save': 'manage', 'POST /api/groups/remove': 'manage', 'POST /api/computers/adopt': 'admin', 'POST /api/routine/hide': 'manage'
 };
 // What the owner says a device really is, when Amazon's guess is wrong (a wall switch named “Kitchen light”).
 const AS_TYPES = { light: ['light', undefined], switch: ['plug', 'switch'], plug: ['plug', 'outlet'], fan: ['plug', 'fan'], appliance: ['plug', 'appliance'] };
@@ -953,6 +956,25 @@ const routes = {
     // a changed password or reduced rights signs that person out everywhere except this screen
     if (b.password || b.perms || b.allowDevices) Object.keys(store.sessions).forEach((k) => { if (store.sessions[k].user === u.username && k !== ctx.sess.key) delete store.sessions[k]; });
     store.saveSessions(); return { ok: true };
+  },
+  // 0.7.231: change someone's username (also the owner's / admin's). Everything kept under the old name moves with it.
+  'POST /api/users/rename': async (b, ctx) => {
+    const list = users(), from = String(b.username || '').trim(), to = String(b.newUsername || '').trim();
+    const u = list.find((x) => x.username.toLowerCase() === from.toLowerCase()); if (!u) throw new Error('No such person');
+    if (roleOf(u) === 'owner' && roleOf(userOf(ctx.sess)) !== 'owner') throw new Error('Only the owner can change the owner');
+    if (!/^[\w.@-]{2,40}$/.test(to)) throw new Error('Pick a username (letters, numbers, . _ - @)');
+    if (to === u.username) return { ok: true, username: to };
+    if (list.some((x) => x !== u && x.username.toLowerCase() === to.toLowerCase())) throw new Error('Someone already has that username');
+    const old = u.username; u.username = to;
+    const patch = { users: list };
+    Object.entries(store.config).forEach(([k, v]) => {   // userPrefs, userLooks, avatars, homeLayouts, musicFavs, musicState… keyed by username
+      if (k === 'users' || !v || typeof v !== 'object' || Array.isArray(v) || !Object.prototype.hasOwnProperty.call(v, old)) return;
+      const n = Object.assign({}, v); n[to] = n[old]; delete n[old]; patch[k] = n;
+    });
+    if (store.config.clients) { const c = {}; Object.entries(store.config.clients).forEach(([id, x]) => { c[id] = x && x.user === old ? Object.assign({}, x, { user: to }) : x; }); patch.clients = c; }
+    store.saveConfig(patch);
+    Object.values(store.sessions).forEach((x) => { if (x.user === old) x.user = to; }); store.saveSessions();
+    console.log('[users] renamed', old, '→', to); return { ok: true, username: to };
   },
   'POST /api/users/remove': async (b, ctx) => {
     const list = users(), u = list.find((x) => x.username === String(b.username || ''));
