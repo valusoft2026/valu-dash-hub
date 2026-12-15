@@ -8655,6 +8655,19 @@ html body .camfull .feed>button.feedsnd{display:none!important}
 .camfull .feed:is(:fullscreen,:-webkit-full-screen) .zbtns{position:fixed!important;top:16px!important;right:16px!important}
 html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn).act :is(span,b,small){color:#111!important}html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn):not(.act) :is(span,b,small){color:#fff!important}
 html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn).act,html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn).act *{-webkit-text-fill-color:#111!important;text-shadow:none!important}html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn):not(.act),html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) #page .fullhd .seg > :is(button,.btn):not(.act) *{-webkit-text-fill-color:#fff!important}html body:is(#t1,*):is(#t2,*):is(#t3,*):is(#t4,*):is(#t5,*):is(#t6,*):is(#t7,*):is(#t8,*) .zoomed .zbtns button.zlvl{-webkit-text-fill-color:#111!important;text-shadow:none!important}
+/* 0.7.225: On switches with a pale accent (white, silver, the winter holiday colours): dark "On" so it can be read */
+html body.acc-light:is(#_,*):is(#_,*) :is(#_,.sw):not(.x)[aria-checked=true]::after{color:#111!important;-webkit-text-fill-color:#111!important;text-shadow:none!important}
+/* 0.7.225: an empty, hidden settings card (old recordings: none yet) showed as a sliver under AI detection */
+html body:is(#h1,*):is(#h2,*):is(#h3,*):is(#h4,*):is(#h5,*):is(#h6,*):is(#h7,*):is(#h8,*):is(#h9,*):is(#h10,*):is(#h11,*):is(#h12,*) #page .setgrid > section[hidden]{display:none!important}
+/* 0.7.228: Follow guide in the Control Room side panel; readable 'Everything' chip */
+.cr-guide{margin:0 0 14px;padding:12px 12px 4px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,rgba(0,0,0,.25));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.cr-guide ol{margin:6px 0 6px;padding-left:20px;display:grid;gap:10px;font-size:13px;line-height:1.4}
+.cr-guide li.ok::marker{color:var(--green,#3DD68C)}
+.cr-guide .btn{display:flex;margin:8px 0 6px;width:100%;justify-content:center}
+.cr-guide small{display:block;opacity:.8;font-size:12px}
+.cr-guide kbd{display:inline-block;min-width:18px;padding:0 5px;border-radius:5px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);font:700 11px inherit;text-align:center}
+html body:is(#g1,*):is(#g2,*):is(#g3,*):is(#g4,*):is(#g5,*):is(#g6,*):is(#g7,*):is(#g8,*) .cr-gf button.act{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border-color:#fff!important}
+html body:is(#g1,*):is(#g2,*):is(#g3,*):is(#g4,*):is(#g5,*):is(#g6,*):is(#g7,*):is(#g8,*) .cr-gf button:not(.act){color:#fff!important;-webkit-text-fill-color:#fff!important}
 </style>
 </head>
 <body>
@@ -13123,7 +13136,7 @@ function applyHoliday() {
   // Follow Light / Dark like every other background, with a wash so the holiday colours stay calm and text stays readable.
   var hlt = bd.classList.contains('light'), hw = hlt ? 'rgba(255,255,255,.66)' : 'rgba(6,8,14,.56)', hat = accFix(h.tint);
   bd.classList.add('appbg'); bd.classList.toggle('appdark', !hlt); bd.classList.toggle('applight', hlt);
-  bd.style.setProperty('--appbg', 'linear-gradient(' + hw + ',' + hw + '),' + h.bg); bd.style.setProperty('--acc', hat); bd.style.setProperty('--acc2', hexA(hat, .28));
+  bd.style.setProperty('--appbg', 'linear-gradient(' + hw + ',' + hw + '),' + h.bg); bd.style.setProperty('--acc', hat); bd.style.setProperty('--acc2', hexA(hat, .28)); bd.classList.toggle('acc-light', /^#?[0-9a-f]{6}$/i.test(hat) && lum(hat) > 0.72);   // 0.7.225: a pale holiday colour needs dark text on accent buttons and switches
   if (fx && fx.getAttribute('data-h') === h.id) return;
   if (fx) fx.remove();
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -14233,7 +14246,7 @@ function goHome(url) {
 }
 
 /* ---------- people & permissions ---------- */
-var ROLE_INFO = { owner: ['Owner', 'Everything, including other owners'], admin: ['Admin', 'Everything except changing the owner'], member: ['Member', 'Control, broadcast, cameras, playback and export'], resident: ['Resident', 'Control devices and watch live cameras'], viewer: ['Viewer', 'Look only — live cameras, no controls'] , guest: ['Guest', 'Only the devices and routines you pick for them']};
+var ROLE_INFO = { owner: ['Owner', 'Everything, including other owners'], admin: ['Admin', 'Everything except changing the owner'], member: ['Member', 'Everything except settings: control, cameras, recordings, add and edit devices, rooms and pictures'], resident: ['Resident', 'Control devices and watch live cameras'], viewer: ['Viewer', 'Look only — live cameras, no controls'] , guest: ['Guest', 'Only the devices and routines you pick for them']};
 
 // Tick-box picker of devices (grouped by room) and routines, for guest groups and people.
 function pickDevs(prefix, chosen, inherited) {
@@ -15024,7 +15037,7 @@ document.addEventListener('click', function (e) {
     case 'sq-fav': { var fsid = 'seq:' + a.getAttribute('data-id'), ffi = (S.data.favorites || []).indexOf(fsid); S.data.favorites = (S.data.favorites || []).slice(); if (ffi >= 0) S.data.favorites.splice(ffi, 1); else S.data.favorites.push(fsid);
       S.favs = S.data.favorites.slice(); pref('favorites', S.favs); saveLayout(); a.classList.toggle('faved', ffi < 0); a.setAttribute('aria-pressed', String(ffi < 0)); var fqd = dev(fsid); toast((fqd ? fqd.name : 'Sequence') + (ffi < 0 ? ' added to Favorites' : ' removed from Favorites')); break; }
     case 'dev-unmerge': a.disabled = true; req('POST', 'api/device/same', { id: a.getAttribute('data-id'), as: '' }).then(function () { toast('Separated — both show as their own devices again'); closeDrawer(); }, function (er) { a.disabled = false; toast(er.message, true); }); break;
-    case 'cr-in': { var CI = CRst(); if (!CI.focus) { toast('Tap the camera’s name first, then In', true); break; } var ti = crSetAt(); CI.set = CI.set || [];
+    case 'cr-in': { var CI = CRst(); if (!CI.focus) { toast('Tap the camera’s name on its video first (or press 1–9), then A', true); break; } var ti = crSetAt(); CI.set = CI.set || [];
       if (CI.open) { if (ti > CI.open.start) CI.set.push({ id: CI.open.id, start: CI.open.start, end: ti }); }
       CI.open = { id: CI.focus, start: ti }; crPaintSide(); crPaintTl(); toast('In on ' + ((dev(CI.focus) || {}).name || 'camera') + ' · ' + clockText(ti)); break; }
     case 'cr-out': { var CO = CRst(), to2 = crSetAt(); if (!CO.open) { toast('Press In first', true); break; } if (to2 <= CO.open.start) { toast('Out must be after In', true); break; } CO.set = CO.set || []; CO.set.push({ id: CO.open.id, start: CO.open.start, end: to2 }); CO.open = null; crPaintSide(); crPaintTl(); toast('Part added · ' + CO.set.length + ' in the set'); break; }
@@ -17522,15 +17535,25 @@ function photosAutoOnce() { if (S.photosAutoRan || !S.server || !may('manage')) 
   if ((lp('photoGen', 0) || 0) < 7) { S.photosAutoRan = true; pref('photoGen', 7); req('POST', 'api/image/reset-auto', { autoOnly: true }).then(function (r) { (r.ids || []).forEach(function (id) { var d = dev(id); if (d) { d.image = null; d.imageMode = null; } }); render(); }, function () {}); }
 }
 /* settings: masonry — each card takes as many 4px rows as it is tall, so cards stack with even 14px gaps */
+var masRO = window.ResizeObserver ? new ResizeObserver(function () { masKick(); }) : null, masSeen = window.WeakSet ? new WeakSet() : null, masKick = function () {};
 function masonry() {
   each($$('#page .setgrid'), function (g) {
     g.classList.add('masonry');
-    each(g.children, function (c) { if (c.tagName !== 'SECTION') return; var h = c.scrollHeight || c.getBoundingClientRect().height; c.style.gridRowEnd = 'span ' + Math.ceil((h + 14) / 4); });
+    each(g.children, function (c) {
+      if (c.tagName !== 'SECTION' || c.hidden) return;
+      // 0.7.225: a card's height comes from its contents, not from the card itself — a card measured while it was being
+      // swapped (Apple Home: "Loading…" → its real text) kept a few rows and showed only a sliver. Watch each part for size changes.
+      var cr = c.getBoundingClientRect(), h = c.scrollHeight || cr.height, cs = getComputedStyle(c), bot = 0, rz = cr.height ? c.offsetHeight / cr.height : 1;
+      each(c.children, function (k) { if (getComputedStyle(k).position === 'absolute') return; var b = (k.getBoundingClientRect().bottom - cr.top) * rz; if (b > bot) bot = b; if (masRO && masSeen && !masSeen.has(k)) { masSeen.add(k); masRO.observe(k); } });
+      if (bot) h = Math.max(h, bot + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0));
+      c.style.gridRowEnd = 'span ' + Math.ceil((h + 14) / 4);
+    });
   });
   tapAnchorFix();
 }
 (function () {
   var t = null, kick = function () { clearTimeout(t); t = setTimeout(masonry, 30); };
+  masKick = function () { if ($('#page .setgrid')) kick(); };
   new MutationObserver(function (m) { if ($('#page .setgrid')) kick(); }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', kick); document.addEventListener('toggle', kick, true); document.addEventListener('toggle', function (e) { if (e.target && e.target.classList && e.target.classList.contains('dtailwrap')) S.editDevOpen = e.target.open; }, true); document.addEventListener('load', kick, true);
 })();
@@ -19316,7 +19339,7 @@ function wallPaint() {
     (pg > 1 ? '<div class="wl-pg"><button data-act="wall-pg" data-d="-1" aria-label="Previous page">‹</button><span>' + (WALL.page + 1) + ' / ' + pg + '</span><button data-act="wall-pg" data-d="1" aria-label="Next page">›</button></div>' : '') +
     '<button class="wl-tg' + (WALL.rotate ? ' on' : '') + '" data-act="wall-rot" title="Change page every 15 seconds"' + (pg > 1 ? '' : ' disabled') + '>' + svg('auto', 15) + 'Rotate</button>' +
     '<button class="wl-tg' + (WALL.live ? ' on' : '') + '" data-act="wall-live" title="Live video in 1, 4, 6 and 9 window layouts (16 uses fast pictures)">' + svg('play', 15) + 'Live video</button>' +
-    '<button class="wl-tg' + (WALL.termOpen ? ' on' : '') + '" data-act="wall-term">' + svg('list', 15) + 'Log</button>' +
+    '<button class="wl-tg' + (WALL.termOpen ? ' on' : '') + '" data-act="wall-term" title="' + (WALL.termOpen ? 'Hide the detections log — the cameras get the whole screen' : 'Show the detections log') + '">' + svg('list', 15) + (WALL.termOpen ? 'Hide log' : 'Show log') + '</button>' +
     '<button class="wl-x" data-act="wall-close" aria-label="Close Camera Wall">' + svg('x', 20) + '</button></div>';
   h += '<div class="wl-grid" style="--wc:' + g[0] + ';--wr:' + g[1] + '">' + shown.map(wallTile).join('') +
     Array.apply(null, Array(Math.max(0, n - shown.length))).map(function () { return '<div class="wl-tile empty"></div>'; }).join('') + '</div>';
@@ -19417,7 +19440,15 @@ function wallFit() {   // every window is a true 16:9 picture, as big as the scr
   var wc = parseInt(g.style.getPropertyValue('--wc'), 10) || 1, wr = parseInt(g.style.getPropertyValue('--wr'), 10) || 1;
   var W = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), tm = term && !term.classList.contains('shut') ? Math.min(window.innerHeight * 0.26, 220) : (term ? term.offsetHeight : 0);
   var H = w.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (bar ? bar.offsetHeight : 0) - tm - 24;
-  var tw = Math.min((W - gap * (wc - 1)) / wc, (H - gap * (wr - 1)) / wr * 16 / 9), th = tw * 9 / 16;
+  // 0.7.227: pick the columns × rows that give the biggest pictures for this window (a tall window with the log hidden:
+  // 4 cameras in one or two columns instead of a small 2 × 2 with empty space below)
+  var n = Math.max(1, g.querySelectorAll('.wl-tile:not(.empty)').length), fit = function (c, r) { return Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1)) / r * 16 / 9); }, best = fit(wc, wr);
+  if (n > 1) for (var c = 1; c <= n; c++) { var r = Math.ceil(n / c), f = fit(c, r); if (f > best * 1.04) { best = f; wc = c; wr = r; } }
+  if (g.style.getPropertyValue('--wc') !== String(wc) || g.style.getPropertyValue('--wr') !== String(wr)) {
+    g.style.setProperty('--wc', wc); g.style.setProperty('--wr', wr);
+    each(g.querySelectorAll('.wl-tile.empty'), function (e, i) { e.style.display = i < wc * wr - n ? '' : 'none'; });
+  }
+  var tw = fit(wc, wr), th = tw * 9 / 16;
   if (!(tw > 40)) return;
   g.style.width = Math.floor(tw * wc + gap * (wc - 1)) + 'px'; g.style.height = Math.floor(th * wr + gap * (wr - 1)) + 'px';
 }
@@ -19506,8 +19537,19 @@ function clBrowseLoad(p) {
 }
 function crWin() { var C = CRst(), D = C.data; return D ? [D.start, D.end] : [Date.now() - 864e5, Date.now()]; }
 // 0.7.204: clip set — In / Out on one camera, then another; saved together as separate clips (one folder + one .zip)
+// 0.7.228: how to make one clip that follows someone from camera to camera — said on the page, with the buttons right there
+function crFollowGuide() {
+  var C = CRst(), cams = crCams(), n = cams.length, live = C.mode === 'live';
+  return '<div class="cr-guide"><div class="cr-sh"><b>' + svg('spark', 14) + ' One clip across cameras</b></div>' +
+    '<ol>' +
+    '<li class="' + (n > 1 ? 'ok' : '') + '"><b>Pick the cameras</b> in the row above' + (n > 1 ? ' — ' + n + ' picked' : ' — tap two or more (they play in sync)') + '.</li>' +
+    '<li><b>Let the AI find the person</b>' + (live ? ' (last 30 minutes)' : ' (from where you are in the timeline)') + ':<button class="btn pri sm" data-act="cr-auto"' + (n ? '' : ' disabled') + '>' + svg('spark', 14) + 'Follow a person</button>' +
+    '<small>Or by hand: go to the moment, press <kbd>A</kbd> on the camera where they appear, <kbd>A</kbd> again on the next camera when they move there, and <kbd>B</kbd> at the end. Tap a camera’s name on its video (or press 1–9) to choose it.</small></li>' +
+    '<li><b>Check and save:</b> ▶ Play the cut, fix any part, choose One video, Side by side or Separate clips, and Save.</li>' +
+    '</ol></div>';
+}
 function crSetHtml() {
-  var C = CRst(), P = C.set || [], O = C.open; if (!P.length && !O) return '';
+  var C = CRst(), P = C.set || [], O = C.open; if (!P.length && !O) return crFollowGuide();
   var nm = function (id) { var d = dev(id); return d ? d.name : 'Camera'; };
   var J = lp('followJoin', 'one'), cams = crCams(), tot = P.reduce(function (n, x) { return n + (x.end - x.start); }, 0);
   return '<div class="cr-sh"><b>' + svg('spark', 14) + ' Follow</b><small>' + P.length + ' part' + (P.length === 1 ? '' : 's') + (tot ? ' · ' + Math.round(tot / 1000) + ' s' : '') + '</small></div><div class="cr-set">' +

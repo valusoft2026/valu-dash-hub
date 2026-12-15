@@ -639,7 +639,7 @@ const PERMS = {
 const ROLES = {
   owner: Object.keys(PERMS),
   admin: Object.keys(PERMS),
-  member: ['control', 'broadcast', 'live', 'playback', 'export', 'remote'],
+  member: ['control', 'broadcast', 'live', 'playback', 'export', 'deleteFootage', 'manage', 'remote'],   // 0.7.226 (Daniel): everything except the app's main settings
   resident: ['control', 'broadcast', 'live'],
   viewer: ['live'],
   guest: ['control']
