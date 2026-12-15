@@ -6,7 +6,8 @@ browser. Free and open source under the **GNU AGPL-3.0**.
 
 - **Hub + web app:** this repository (free).
 - **Windows app:** this repository, `desktop/` + `build-win.ps1` (free). Download it from Releases.
-- **Android / Fire TV / Fire tablet app:** this repository, `android/` (free). Download the APK from Releases.
+- **Android / Fire TV / Fire tablet app:** this repository, `android/` (free). Download the newest APK:
+  https://github.com/valusoft2026/valu-dash-hub/releases/latest/download/Valu-Dash-Android.apk ([how to install](android/README.md)).
 - **iPhone, iPad and Mac apps:** on the App Store (paid) — native shells for this hub with notifications, a full-screen
   camera panel and the Mac menu bar. They are not part of this repository.
 

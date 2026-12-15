@@ -23,3 +23,11 @@ firmware/voice-speaker/build/
 firmware/voice-speaker/managed_components/
 firmware/voice-speaker/sdkconfig.old
 desktop-build/
+
+# Android app: build output, this Mac's SDK path, signing keys
+android/**/build/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+*.jks
+*.keystore
