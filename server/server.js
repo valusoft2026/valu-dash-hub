@@ -190,6 +190,8 @@ notify.reminders = () => (alexa.status.mode === 'live' ? alexa.reminders() : Pro
 const health = new Health({ store, llm: { url: () => insights.llmUrl(), model: () => agent.aiModel() }, notify, announce: (text, ids) => alexa.announce(text, expandGroups(ids)),
   snapshot: (id) => cams.snapshot(id), dataDir: DATA, camName: (id) => { const c = cams.all().find((x) => x.id === id); return c ? c.name : id; }, email: () => '' });
 ai.on('event', (e) => { health.onCamEvent(e).catch(() => {}); });
+{ const mem = { config: {}, saveConfig(p) { Object.assign(this.config, p); } };   // the demo house's own Health, in memory only
+  demohub.health = new Health({ store: mem, llm: { url: () => insights.llmUrl(), model: () => agent.aiModel() }, notify: null, announce: null, snapshot: null, dataDir: require('os').tmpdir(), camName: () => 'Kitchen' }); }
 agent.food = async (text, ctx) => { const u = (ctx && ctx.sess && ctx.sess.user) || (ctx && ctx.user && ctx.user.username); if (!u) return null; const add = await health.addFood(u, { text }, 'voice'); const c = Math.round(add.reduce((a, x) => a + (x.total.carbs || 0), 0)), k = Math.round(add.reduce((a, x) => a + (x.total.kcal || 0), 0)); return 'Logged ' + add.map((x) => (x.qty !== 1 ? x.qty + ' ' : '') + x.name).join(', ') + (k ? ': about ' + k + ' calories and ' + c + ' grams of carbs.' : '.'); };
 notify.on('alert', (a) => { const line = 'event: alert\ndata: ' + JSON.stringify(a) + '\n\n'; clients.forEach((c) => { if (!c.vdUser || ((!a.who.length || a.who.includes(c.vdUser)) && (!a.cam || notify.canSee(c.vdUser, a.cam)))) try { c.write(line); } catch (e) { /* gone */ } }); });
 ring.on('event', (e) => { if (e && e.kind === 'ding') seqs.onCamera({ cam: e.cam, group: 'doorbell' }); });

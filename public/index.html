@@ -9265,7 +9265,7 @@ var S = {
 
 /* ---------- server ---------- */
 function req(method, url, body) {
-  if (S.demoHub) return demoReq(method, url, body);
+  if (S.demoHub && !(S.demoAcct && /^api\/health/.test(url))) return demoReq(method, url, body);   // the review account's Health page uses the hub's in-memory demo Health
   // Behind the sign-in screen nothing but sign-in calls go out (the page underneath used to keep asking and getting 401s).
   if (S.authed === false && S.server && !/^api\/(auth\/|setup\/|me$|health)/.test(url)) return Promise.reject(new Error('Sign in first'));
   return new Promise(function (res, rej) {

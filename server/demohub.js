@@ -107,9 +107,11 @@ class DemoHub {
   }
   home(key) {
     let h = this.homes.get(key);
-    if (!h || Date.now() - h.t > 6 * 3600e3) { h = house(); this.homes.set(key, h); }   // each reviewer gets a fresh house; resets after 6 h
+    if (!h || Date.now() - h.t > 6 * 3600e3) { h = house(); this.homes.set(key, h); this.forgetHealth(key); setTimeout(() => { if (this.homes.get(key) === h) this.homes.delete(key); this.forgetHealth(key); }, 6 * 3600e3 + 1000).unref(); }   // each reviewer gets a fresh house; resets after 6 h
     return h;
   }
+  // what a reviewer typed or sent from Apple Health goes with the house: after 6 h, also when nobody comes back
+  forgetHealth(key) { const c = this.health && this.health.store.config; if (c && c.health) delete c.health['demo-' + key]; }
   state(key) {
     const h = this.home(key);
     return { connection: { mode: 'live', message: 'Demo home' }, demo: false, demoAccount: true, rooms: ROOMS, images: {}, devices: h.devices, hiddenDevices: [], cameras: [], routines: h.routines, skills: [],
@@ -125,6 +127,31 @@ class DemoHub {
       mix: { friendly: 2, sarcastic: 0, mean: 0, funny: 1, formal: 0 }, me: { mix: t.mix, voice: t.voice }, traits: ['friendly', 'sarcastic', 'mean', 'funny', 'formal'], ai: !!(base && base.ai), demo: true };
   }
   emit(key) { const st = 'data: ' + JSON.stringify(this.state(key)) + '\n\n'; for (const r of this.streams.get(key) || []) r.write(st); }
+  // Health page in the demo house (0.7.241): a separate Health with an in-memory store, so App Review can save stats, log food,
+  // add medicines and turn on Apple Health without anything reaching the real house. No email, camera or Echo.
+  async healthRoute(key, b, u, url) {
+    const H = this.health, q = (n) => url.searchParams.get(n);
+    switch (key) {
+      case 'GET /api/health': return Object.assign(H.view(u), { ok: true, app: 'valu-dash', demo: true });
+      case 'POST /api/health/profile': return { profile: H.setProfile(u, b) };
+      case 'POST /api/health/plan': return { plan: await H.makePlan(u, b.ai) };
+      case 'POST /api/health/log': return { log: H.log(u, b) };
+      case 'POST /api/health/weight': return { weights: H.addWeight(u, b.lb) };
+      case 'GET /api/health/video': return H.video(q('q'));
+      case 'POST /api/health/med': return { med: H.setMed(u, b) };
+      case 'POST /api/health/take': return { taken: H.take(u, b) };
+      case 'POST /api/health/apple': return H.apple(u, b);
+      case 'GET /api/health/coach': return { say: H.coachLine(u) };
+      case 'POST /api/health/food': return { added: await H.addFood(u, b, b.barcode ? 'barcode' : 'typed') };
+      case 'POST /api/health/food/edit': return { list: H.editFood(u, b) };
+      case 'POST /api/health/food/lookup': return b.barcode ? { items: [await H.food.barcode(b.barcode)] } : { items: await H.food.parse(String(b.text || '')) };
+      case 'GET /api/health/day': return H.dayView(u, q('d'));
+      case 'POST /api/health/claim': return H.claim(u, b);
+      case 'POST /api/health/report': { const r = H.report(u, b.d || require('./health').day()); return { report: r, push: false, mail: b.mail ? 'not sent — the demo house has no email' : null }; }
+      case 'GET /api/health/vision': return { model: 'qwen2.5vl:7b', ok: false, err: 'Not in the demo house' };
+      default: throw new Error('Not available in the demo house');
+    }
+  }
   // Answers a request from a demo session. Returns true when it sent a reply.
   async serve(req, res, url, sess, send, body) {
     const key = req.method + ' ' + url.pathname, k = sess.key, h = this.home(k);
@@ -145,7 +172,11 @@ class DemoHub {
       const buf = this.voice && this.voice.clip(url.searchParams.get('id')); if (!buf) return send(res, 404, { error: 'That reply has expired' });
       res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': buf.length, 'Cache-Control': 'private, max-age=600' }); return res.end(buf);
     }
-    if (key === 'GET /api/health' || (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/img/'))) return false;   // the page itself, icons, demo pictures
+    if ((url.pathname === '/api/health' || url.pathname.startsWith('/api/health/')) && this.health) {   // Health page: its own pretend data, kept in memory
+      let hb = {}; try { if (req.method === 'POST') hb = await body(req); } catch (e) { return send(res, 400, { error: e.message }); }
+      try { return send(res, 200, await this.healthRoute(key, hb, 'demo-' + k, url)); } catch (e) { return send(res, 400, { error: e.message }); }
+    }
+    if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/img/')) return false;   // the page itself, icons, demo pictures
     let b = {};
     try { if (req.method === 'POST') b = await body(req); } catch (e) { return send(res, 400, { error: e.message }); }
     const list = () => h.lists.find((x) => x.id === b.list) || h.lists[0];
@@ -154,7 +185,7 @@ class DemoHub {
       case 'GET /api/setup/status': return out({ needsAccount: false, setupDone: true, authed: true, user: sess.user, internet: true, demo: true });
       case 'GET /api/me': return out(this.me(sess));
       case 'GET /api/state': return out(this.state(k));
-      case 'POST /api/auth/logout': delete this.store.sessions[k]; this.store.saveSessions(); res.setHeader('Set-Cookie', 'vd_session=; Path=/; Max-Age=0'); return out({ ok: true });
+      case 'POST /api/auth/logout': delete this.store.sessions[k]; this.homes.delete(k); this.forgetHealth(k); this.store.saveSessions(); res.setHeader('Set-Cookie', 'vd_session=; Path=/; Max-Age=0'); return out({ ok: true });
       case 'POST /api/device': {
         const d = h.devices.find((x) => x.id === b.id); if (!d) return send(res, 400, { error: 'Unknown device' });
         if (d.type !== 'camera') {
