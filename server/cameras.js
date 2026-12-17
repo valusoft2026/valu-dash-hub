@@ -104,6 +104,7 @@ class CameraService extends EventEmitter {
     try { const last = fs.readFileSync(this.recLogFile, 'utf8').trim().split('\n').slice(-1)[0]; this.recLogLast = last ? JSON.parse(last).t : 0; } catch (e) { this.recLogLast = 0; }
     this.recLog('*', 'hub', 'Hub started' + (this.recLogLast ? '' : ''));
     setInterval(() => this.recWatch(), 30e3);
+    this.driveProbe(); setInterval(() => this.driveProbe(), 15e3);
     setInterval(() => this.talkScan(), 60e3); setTimeout(() => this.talkScan(), 20e3);
     setInterval(() => this.recLogTrim(), 24 * 3600e3);
   }
@@ -135,11 +136,15 @@ class CameraService extends EventEmitter {
     if (ch) { this.store.saveConfig({ talkSeen: seen }); this.emit('update'); }
   }
   recWatch() {
+    if (this.driveOk !== true) return;   // 0.7.237: a hung network drive would freeze this check
     const now = Date.now();
     this.recs.forEach((r, id) => {
       if (!r.proc || !r.out || now - r.since < 90e3) return;
-      let newest = 0; try { fs.readdirSync(r.out).forEach((f) => { if (/\.ts$/.test(f)) { const m = fs.statSync(path.join(r.out, f)).mtimeMs; if (m > newest) newest = m; } }); } catch (e) { return; }
-      if (newest && now - newest > 75e3) { r.stalled = true; this.recLog(id, 'stall', 'Camera stopped sending video — restarting its recorder'); try { r.proc.kill('SIGKILL'); } catch (e) { /* */ } }
+      // 0.7.234: on a network share (SMB/CIFS) a file's modified time doesn't move while it's being written, so every
+      // recorder looked stalled and was restarted every 90 s. A recorder is alive when its newest file's time OR size changed.
+      let newest = 0, sig = ''; try { fs.readdirSync(r.out).forEach((f) => { if (/\.ts$/.test(f)) { const st = fs.statSync(path.join(r.out, f)); if (st.mtimeMs > newest) newest = st.mtimeMs; sig += f + ':' + st.size + ';'; } }); } catch (e) { return; }
+      if (sig !== r.sig) { r.sig = sig; r.alive = now; }
+      if (newest && now - Math.max(newest, r.alive || 0) > 75e3) { r.stalled = true; this.recLog(id, 'stall', 'Camera stopped sending video — restarting its recorder'); try { r.proc.kill('SIGKILL'); } catch (e) { /* */ } }
     });
   }
 
@@ -623,7 +628,29 @@ class CameraService extends EventEmitter {
     this.syncRecorders(); this.emit('update');
     return rec;
   }
-  recDir() { const p = this.cfg.recording.path; return p ? path.join(p, 'Valu Dash Recordings') : ''; }
+  // 0.7.237: a network drive that stops answering (NAS file sharing hung) froze the whole hub — any file call on it waited
+  // forever, so the website went down too. The drive is now checked from a separate process every 15 seconds; while it
+  // doesn't answer within 5 seconds, recDir() reports "no drive", so nothing in the hub touches it, and recording starts
+  // again by itself when it answers.
+  recDir() { const p = this.cfg.recording.path; if (!p || this.driveOk !== true) return ''; return path.join(p, 'Valu Dash Recordings'); }
+  driveProbe() {
+    const p = this.cfg.recording.path; if (!p) { this.driveOk = null; return; }
+    if (this.probing) { if (Date.now() - this.probing > 5000 && this.driveOk !== false) this.driveSet(false, 'not answering'); return; }
+    this.probing = Date.now(); let done = false;
+    const fin = (ok, why) => { if (done) return; done = true; this.probing = 0; this.driveSet(ok, why); };
+    const t = setTimeout(() => { done = true; this.driveSet(false, 'not answering'); setTimeout(() => { this.probing = 0; }, 60e3); }, 5000);
+    try {
+      const ch = require('child_process').execFile('stat', ['-f', '-c', '%T', p], { timeout: 4500 }, (e, out) => { clearTimeout(t); if (done) return; fin(!e, e ? (e.code === 'ENOENT' ? 'missing' : String(e.message || e).slice(0, 80)) : ''); });
+      ch.on('error', () => {});
+    } catch (e) { clearTimeout(t); fin(true, ''); }   // no stat tool: don't block recording
+  }
+  driveSet(ok, why) {
+    const was = this.driveOk; this.driveOk = ok;
+    if (was === ok) return;
+    if (!ok) { console.log('[rec] recording drive ' + (this.cfg.recording.path || '') + ' is ' + (why || 'not answering') + ' — leaving it alone and checking every 15 seconds'); this.driveDown = this.driveDown || Date.now(); }
+    else if (was === false) console.log('[rec] recording drive answers again');
+    this.emit('update'); this.syncRecorders();
+  }
 
   // ---------- 24/7 recorder ----------
   syncRecorders() {
@@ -640,7 +667,17 @@ class CameraService extends EventEmitter {
     try { if (cam.kind === 'ring' && !this.isFast(cam.id)) await this.ensureRing(cam.id); } catch (e) { r.error = e.message; }
     if (this.recs.get(cam.id) !== r) return;
     const out = path.join(dir, this.fold(cam), '.recording');
-    fs.mkdirSync(out, { recursive: true });
+    // 0.7.232: the drive can be missing for a while (NAS rebooting, share not mounted yet after the server starts). This used to
+    // throw, leave the camera marked "recording" with nothing running, and never try again until the hub restarted.
+    try { fs.mkdirSync(out, { recursive: true }); const t = path.join(out, '.w'); fs.writeFileSync(t, ''); fs.unlinkSync(t); }
+    catch (e) {
+      r.error = 'Recording drive not reachable (' + (e.code || e.message) + ') — trying again every 30 seconds';
+      if (!this.driveDown) { this.driveDown = Date.now(); console.log('[rec] recording drive not reachable:', e.code || e.message, '— will keep trying'); }
+      this.emit('update');
+      setTimeout(() => { if (this.recs.get(cam.id) === r) { this.recs.delete(cam.id); this.syncRecorders(); } }, 30000);
+      return;
+    }
+    if (this.driveDown) { console.log('[rec] recording drive is back after', Math.round((Date.now() - this.driveDown) / 60000), 'min — recording again'); this.driveDown = 0; }
     const args = ['-hide_banner', '-loglevel', 'error', '-rtsp_transport', 'tcp', '-timeout', '20000000', '-i', RTSP + cam.stream,
       '-map', '0:v:0', '-map', '0:a:0?', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '64k', '-ac', '1', '-f', 'segment',
       '-segment_time', String(SEGMENT_SECONDS), '-segment_format', 'mpegts',

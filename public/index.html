@@ -8670,6 +8670,69 @@ html body:is(#g1,*):is(#g2,*):is(#g3,*):is(#g4,*):is(#g5,*):is(#g6,*):is(#g7,*):
 html body:is(#g1,*):is(#g2,*):is(#g3,*):is(#g4,*):is(#g5,*):is(#g6,*):is(#g7,*):is(#g8,*) .cr-gf button:not(.act){color:#fff!important;-webkit-text-fill-color:#fff!important}
 /* 0.7.230: the sequence step's device box is wide enough to read which one it is ("Basement LED 1 (plug, Govee direct)") */
 select.inp.sqdev{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:none!important}
+/* Health (0.7.238) */
+.hx-tabs{margin:0 0 14px;flex-wrap:wrap}
+.hx-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+.hx-col{display:grid;gap:14px}
+.hx-week{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.hx-week .hx-today{outline:2px solid var(--acc)}
+@media (max-width:820px){.hx-grid{grid-template-columns:1fr}}
+.hx-wohd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.hx-wohd b{display:block;font-size:1.08em}.hx-wohd small{color:var(--muted)}
+.hx-done{color:#3ddc84;font-weight:700;white-space:nowrap}
+.hx-ex,.hx-med{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.hx-ex.on .hx-exn b{text-decoration:line-through;opacity:.6}
+.hx-exn{flex:1;min-width:0}.hx-exn b{display:block}.hx-exn small{color:var(--muted);display:block;line-height:1.35}
+.hx-chk{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font-weight:800;cursor:pointer;padding:0}
+.hx-ex.on .hx-chk,.hx-med.on .hx-chk{background:#2fbf71;border-color:#2fbf71}
+.hx-vid{white-space:nowrap}
+.hx-note{margin:6px 0;color:var(--muted);font-size:.92em}
+.hx-rest{display:flex;flex-direction:column;gap:2px;padding:10px 0}.hx-rest span{color:var(--muted)}
+.hx-feel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.hx-feel span{color:var(--muted);margin-right:4px}
+.hx-mt{font-weight:700;min-width:64px}
+.hx-med.late .hx-mt{color:#ff8a5c}.hx-med.on{opacity:.65}
+.hx-h3{font-size:.95em;margin:12px 0 2px;color:var(--muted)}
+.hx-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.hx-tile{background:var(--card2,rgba(255,255,255,.05));border-radius:12px;padding:10px;display:flex;flex-direction:column}
+.hx-tile b{font-size:1.15em}.hx-tile small{color:var(--muted)}
+.hx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.hx-form label{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:.92em;color:var(--muted)}
+.hx-form label .inp{color:var(--text,inherit)}
+.hx-f2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px}
+.hx-days{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}.hx-days>span{color:var(--muted);font-size:.92em;margin-right:4px;min-width:90px}
+.hx-form label.hx-pill{flex-direction:row;align-items:center;gap:6px;margin:0;padding:6px 11px;border-radius:999px;background:var(--card2,rgba(255,255,255,.06));color:inherit;cursor:pointer}
+.hx-form label.hx-ck{flex-direction:row;align-items:center;gap:8px;color:inherit}
+.hx-coach{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:0 0 12px}
+.hx-form label.hx-cc{padding:12px;border-radius:14px;border:2px solid transparent;background:var(--card2,rgba(255,255,255,.06));color:inherit;cursor:pointer;margin:0}
+.hx-form label.hx-cc.on{border-color:var(--acc)}.hx-cc input{display:none}.hx-cc small{color:var(--muted)}
+.hx-7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hx-7d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:12px;background:var(--card2,rgba(255,255,255,.05))}
+.hx-7d b{font-size:1.3em}.hx-7d small{color:var(--muted);font-size:.75em;text-align:center}
+.hx-7d.on{background:rgba(47,191,113,.22)}.hx-7d.miss{background:rgba(255,120,80,.16)}
+.hx-chart{width:100%;height:120px;display:block;margin:6px 0}
+.hx-chart polyline{fill:none;stroke:var(--acc);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.hx-chart .hx-goal{stroke:#2fbf71;stroke-dasharray:5 5;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.hx-ov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.hx-ovbox{background:rgba(22,26,36,.97);color:#fff;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:20px;padding:16px;width:min(860px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.hx-yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.hx-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hx-wo .hx-ovbox{width:min(560px,100%)}
+.hx-wobar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 10px}.hx-wobar i{display:block;height:100%;background:var(--acc)}
+.hx-big{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 6px}
+.hx-big b{font-size:2.1em;line-height:1.1}.hx-ovbox small,.hx-ovbox .hint{color:rgba(255,255,255,.72)!important;-webkit-text-fill-color:currentColor}.hx-ovbox h2,.hx-ovbox b{color:#fff;-webkit-text-fill-color:#fff}.hx-ovbox a{color:#8ab4ff}html body .hx-ovbox:is(.hx-ovbox,*):is(#_,*) .btn:not(.pri){background:rgba(255,255,255,.14)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+.hx-home .hx-tiles{grid-template-columns:repeat(3,1fr)}
+.hx-home h2 svg{vertical-align:-3px;margin-right:4px;color:#ff6b81}
+/* Health 0.7.239 */
+.hx-tbs{display:grid;gap:8px;margin:4px 0 8px}
+.hx-tb{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:2px 10px}.hx-tbl{color:var(--muted);font-size:.9em}.hx-tbv b{font-size:1.05em}.hx-tbv.over{color:#ff6b5c}
+.hx-tbbar{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(127,127,127,.18);overflow:hidden}.hx-tbbar i{display:block;height:100%;background:#2fbf71;border-radius:3px}.hx-tbbar i.over{background:#ff6b5c}
+.hx-fd{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.hx-q{width:64px!important;flex:0 0 64px;padding:6px 8px!important;text-align:center}
+.hx-sg{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}.hx-sg:first-of-type{border-top:0}
+.hx-sg img{width:132px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;flex:0 0 132px}
+.hx-intro{font-size:1.05em;line-height:1.45;margin:0 0 10px}
+.hx-rl>div{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}.hx-rl span{color:var(--muted)}.hx-rl b{font-weight:500}
+.hx-old summary{cursor:pointer;padding:8px 0}.hx-dayhd{display:flex;align-items:center;gap:10px;margin:0 0 10px}.hx-dayhd h2{margin:0;font-size:1.05em}
+@media (max-width:600px){#hx-foodtxt{flex-basis:100%!important;min-width:0!important}.hx-rl>div{grid-template-columns:1fr;gap:2px}.hx-sg img{width:100px;flex-basis:100px}}
 </style>
 </head>
 <body>
@@ -9808,7 +9871,7 @@ function sw(d) { if (isGarage(d)) return '<button class="sw gsw" role="switch" a
 
 var NAVCOL = { talk: '#00c2ff', onnow: '#3ecf8e', favorites: '#f5b301', alerts: '#ff6b4a', home: '#ff8a3d', activity: '#4f9bff', insights: '#a274ff', sequences: '#5b9bff', calendar: '#ff5d73', weather: '#5b9bff', cameras: '#ff4d6a', broadcast: '#ff5fb0', media: '#22c7b8', lists: '#3ecf6e', reminders: '#ffb020', routines: '#6c6cff', nearby: '#20b2e8', settings: '#8a94a8' };
 function renderSide() {
-  var nav = [['home', 'Home', 'home'], ['talk', 'Talk to Dash', 'mic'], ['favorites', 'Favorites', 'star'], ['activity', 'Activity', 'clock'], ['insights', 'Insights', 'spark'], ['onnow', 'On now', 'power'], ['calendar', 'Calendar', 'cal'], '|', ['cameras', 'Cameras', 'camera'], ['alerts', 'Alerts', 'bell'], ['broadcast', 'Broadcast', 'mega'], ['media', 'Media', 'music'], '|', ['lists', 'Lists', 'list'], ['reminders', 'Reminders', 'bell'], ['routines', 'Routines', 'play'], ['sequences', 'Sequences', 'layers'], ['nearby', 'Nearby', 'pin2'], '|', ['settings', 'Settings', 'gear']].filter(function (n) { return n === '|' || ((n[0] !== 'broadcast' || may('broadcast')) && (n[0] !== 'cameras' || may('live')) && (n[0] !== 'alerts' || (may('live') && S.server))); });
+  var nav = [['home', 'Home', 'home'], ['talk', 'Talk to Dash', 'mic'], ['favorites', 'Favorites', 'star'], ['activity', 'Activity', 'clock'], ['insights', 'Insights', 'spark'], ['onnow', 'On now', 'power'], ['calendar', 'Calendar', 'cal'], ['health', 'Health', 'heart'], '|', ['cameras', 'Cameras', 'camera'], ['alerts', 'Alerts', 'bell'], ['broadcast', 'Broadcast', 'mega'], ['media', 'Media', 'music'], '|', ['lists', 'Lists', 'list'], ['reminders', 'Reminders', 'bell'], ['routines', 'Routines', 'play'], ['sequences', 'Sequences', 'layers'], ['nearby', 'Nearby', 'pin2'], '|', ['settings', 'Settings', 'gear']].filter(function (n) { return n === '|' || ((n[0] !== 'broadcast' || may('broadcast')) && (n[0] !== 'cameras' || may('live')) && (n[0] !== 'alerts' || (may('live') && S.server))); });
   if ((lp('sideGen', 0) || 0) < 2) { pref('sideGen', 2); pref('sideMini', false); }   // the full menu (with the rooms list) shows by default; the arrow at its top collapses it
   var mini = !!lp('sideMini', false); document.body.classList.toggle('sidemini', mini);
   var h = '<div class="brand"><span class="logo">' + svg('home', 18) + '</span><button class="homesw" data-act="homes" aria-expanded="' + !!S.homesOpen + '"><span class="bt">' + esc(S.homeName || 'Valu Dash') + '</span>' + svg('chev', 14) + '</button><button class="sidecol" data-act="side-mini" aria-label="' + (mini ? 'Expand menu' : 'Collapse menu') + '" data-tip="' + (mini ? 'Expand' : 'Collapse') + '"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (mini ? '<path d="M4 6h10M4 12h16M4 18h10M17 9l3 3-3 3"/>' : '<path d="M20 6H10M20 12H4M20 18H10M7 9l-3 3 3 3"/>') + '</svg></button></div>' + (S.homesOpen && !mini ? homesMenu() : '');
@@ -9927,7 +9990,7 @@ function renderPage(keepScroll) {
   if (S.wz && /^(brands|matter)$/.test(wzStep())) renderWizard();
   if (S.lookUndo && S.page !== 'settings') lookBar();
   if (TAPANCHOR && Date.now() - TAPANCHOR.at < 1600) { tapAnchorFix(); [0, 16, 50, 120, 250, 450, 800, 1200].forEach(function (t) { setTimeout(tapAnchorFix, t); }); if (window.requestAnimationFrame) requestAnimationFrame(tapAnchorFix); }
-  var f = { news: pageNews, talk: pageTalk, onnow: pageOnNow, favorites: pageFavorites, home: pageHome, activity: pageActivity, broadcast: pageBroadcast, routines: pageRoutines, sequences: pageSequences, alerts: pageAlerts, cameras: pageCameras, skills: pageSkills, nearby: pageNearby, lists: pageLists, reminders: pageReminders, cam: pageCam, tv: pageTv, settings: pageSettings, space: pageSpace, media: pageMedia, insights: pageInsights, calendar: pageCalendar, weather: pageWeather }[S.page] || pageHome;
+  var f = { news: pageNews, talk: pageTalk, onnow: pageOnNow, favorites: pageFavorites, home: pageHome, activity: pageActivity, broadcast: pageBroadcast, routines: pageRoutines, sequences: pageSequences, alerts: pageAlerts, cameras: pageCameras, skills: pageSkills, nearby: pageNearby, lists: pageLists, reminders: pageReminders, cam: pageCam, tv: pageTv, settings: pageSettings, space: pageSpace, media: pageMedia, insights: pageInsights, health: pageHealth, calendar: pageCalendar, weather: pageWeather }[S.page] || pageHome;
   setTimeout(syncHash, 0);
   if (S.lookUndo && !(S.page === 'settings' && S.setCat === 'look')) S.lookUndo = null;   // look changes apply right away and stay; Revert at the top of Look & feel undoes them
   var pkey = [S.page, S.view, S.room, S.setCat, S.camId, S.spaceId].join('|'), pg = $('#page'); pg.classList.toggle('norepaint', pg.getAttribute('data-key') === pkey); pg.setAttribute('data-key', pkey);
@@ -9999,14 +10062,14 @@ function rtCard(r, big, i) {
 
 
 /* ---------- Edit Home like an iPhone home screen: hold or tap Edit, then drag, move, hide and add back ---------- */
-var HOME_SECS = [['hello', 'Welcome & your day'], ['ask', 'Ask Alexa'], ['chips', 'Status chips'], ['calendar', 'Calendar'], ['cams', 'Cameras'], ['routines', 'Routines'], ['views', 'Home views (Showcase, Glance, Map…)']];
-function homeOrder() { var o = lp('homeOrder', null), all = HOME_SECS.map(function (x) { return x[0]; }); o = Array.isArray(o) ? o.filter(function (k) { return all.indexOf(k) >= 0; }) : []; all.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); return o; }
+var HOME_SECS = [['hello', 'Welcome & your day'], ['health', 'Today’s workout & medicines'], ['ask', 'Ask Alexa'], ['chips', 'Status chips'], ['calendar', 'Calendar'], ['cams', 'Cameras'], ['routines', 'Routines'], ['views', 'Home views (Showcase, Glance, Map…)']];
+function homeOrder() { var o = lp('homeOrder', null), all = HOME_SECS.map(function (x) { return x[0]; }); o = Array.isArray(o) ? o.filter(function (k) { return all.indexOf(k) >= 0; }) : []; all.forEach(function (k, i) { if (o.indexOf(k) < 0) { var j = i ? o.indexOf(all[i - 1]) : -1; o.splice(j >= 0 ? j + 1 : o.length, 0, k); } }); return o; }
 function editHomeBtn() { return '<button class="btn ' + (S.homeEdit ? 'pri' : 'ghost') + '" style="margin:0 10px 0 0" data-act="home-edit">' + (S.homeEdit ? 'Done' : svg('edit', 15) + 'Edit home') + '</button>'; }
 function homeSections(H) {
   var hid = lp('homeHidden', []), ed = S.homeEdit, out = '', ord = homeOrder();
   // a room picked from the menu: its devices come first, the rest of Home follows underneath
   if (!ed && S.room && roomById(S.room)) ord = ['views'];   // a room shows just its own page
-  else if (!ed && S.view === 'dash') ord = ['views'];   // the Dashboard already has the welcome, status, calendar and cameras
+  else if (!ed && S.view === 'dash') ord = ['health', 'views'];   // the Dashboard already has the welcome, status, calendar and cameras
   ord.forEach(function (k) {
     if (!H[k] || (hid.indexOf(k) >= 0 && !ed)) return;
     var nm = (HOME_SECS.filter(function (x) { return x[0] === k; })[0] || [0, k])[1], off = hid.indexOf(k) >= 0;
@@ -10059,6 +10122,7 @@ function pageHome() {
   }
   H.ask = S.askHtml = h; h = '';
   if (!S.room) H.hello = helloCard(false);
+  if (!S.room) H.health = hxHomeCard();
   H.chips = '<div class="chips enter" id="chips">' + chips() + '</div>';
   var cams = S.data.devices.filter(function (d) { return d.type === 'camera' && (!S.room || d.room === S.room); });
   if (cams.length) {
@@ -12297,6 +12361,340 @@ setInterval(function () { if (S.page !== 'media') return; [].forEach.call(docume
 function loadInsights() { var I = S.ins = S.ins || {}; if (I.loading) return; I.loading = true;
   Promise.all([req('GET', 'api/insights'), req('GET', 'api/schedules'), req('GET', 'api/llm').catch(function () { return { installed: false, models: [] }; })]).then(function (r) { I.loading = false; I.rep = r[0]; I.sch = r[1].schedules; I.llm = r[2]; if (S.page === 'insights') renderPage(true); else dashSoon(); }, function (e) { I.loading = false; I.err = e.message; if (S.page === 'insights') renderPage(true); }); }
 var DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// ---------- Health (0.7.238): workouts from your stats, YouTube how-tos, workout mode, medicine reminders, Apple Health ----------
+var HX_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], HX_DAYL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+var HX_COACH = [['nice', 'Friendly', 'Kind encouragement'], ['firm', 'Firm', 'No excuses, straight to the point'], ['mean', 'Drill sergeant', 'Mean on purpose — roasts you off the couch']];
+var HX_EQ = { none: 'Nothing (body weight)', dumbbells: 'Dumbbells', kettlebell: 'Kettlebell', bands: 'Resistance bands', bench: 'Bench or sturdy chair', pullup: 'Pull-up bar', treadmill: 'Treadmill', bike: 'Exercise bike', gym: 'Full gym' };
+function hxLoad(force) {
+  var X = S.hx = S.hx || {}; if (X.loading || (X.d && !force)) return; X.loading = true;
+  req('GET', 'api/health').then(function (d) { X.d = d; X.err = ''; }, function (e) { X.err = e.message || 'Couldn’t load'; }).then(function () { X.loading = false; if (S.page === 'health' || S.page === 'home') renderPage(true); });
+}
+function hxPost(url, body, msg) { return req('POST', url, body).then(function (r) { if (msg) toast(msg); hxLoad(true); return r; }, function (e) { toast(e.message || 'That didn’t work', true); throw e; }); }
+function hxExRow(e, i, log, d) {
+  var on = !!(log && log.ex && log.ex[i]);
+  return '<div class="hx-ex' + (on ? ' on' : '') + '"><button class="hx-chk" data-hx="ex" data-i="' + i + '" data-d="' + esc(d || '') + '" aria-pressed="' + on + '" aria-label="Done: ' + esc(e.name) + '">' + (on ? '✓' : '') + '</button>' +
+    '<span class="hx-exn"><b>' + esc(e.name) + '</b><small>' + esc(e.sets) + ' × ' + esc(e.reps) + (e.rest ? ' · rest ' + e.rest + ' s' : '') + (e.tip ? ' · ' + esc(e.tip) : '') + '</small></span>' +
+    '<button class="btn sm ghost hx-vid" data-hx="vid" data-q="' + esc(e.name) + '" aria-label="Watch how to do ' + esc(e.name) + '">' + svg('play', 13) + ' How-to</button></div>';
+}
+function hxWorkoutCard(wo, log, d, compact) {
+  if (!wo) return '<p class="hint">No plan yet — fill in your stats and press <b>Make my plan</b>.</p>';
+  if (wo.rest) return '<div class="hx-rest"><b>Rest day</b><span>' + esc(wo.focus || 'Rest or an easy walk') + '</span></div>';
+  var ex = wo.exercises || [], done = log && log.done;
+  var h = '<div class="hx-wohd"><span><b>' + esc(wo.title) + '</b><small>' + esc([wo.focus, wo.minutes ? wo.minutes + ' min' : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+    (done ? '<span class="hx-done">✓ Done' + (log.feel ? ' · felt ' + esc(log.feel) : '') + '</span>' : '<button class="btn pri" data-hx="start">' + svg('play', 14) + ' Start workout</button>') + '</div>';
+  if (!compact && wo.warmup) h += '<p class="hx-note"><b>Warm up:</b> ' + esc(wo.warmup) + '</p>';
+  h += (compact ? ex.slice(0, 4) : ex).map(function (e, i) { return hxExRow(e, i, log, d); }).join('');
+  if (compact && ex.length > 4) h += '<button class="link" data-act="nav" data-page="health">+' + (ex.length - 4) + ' more</button>';
+  if (!compact && wo.cooldown) h += '<p class="hx-note"><b>Cool down:</b> ' + esc(wo.cooldown) + '</p>';
+  if (!compact && !done) h += '<div class="hx-feel"><span>Finished?</span>' + [['easy', 'Too easy'], ['ok', 'Just right'], ['hard', 'Too hard']].map(function (f) { return '<button class="btn sm" data-hx="feel" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+  return h;
+}
+function hxMedsToday(meds, compact) {
+  if (!meds || !meds.length) return compact ? '' : '<p class="hint">No medicines due today.</p>';
+  return meds.map(function (m) {
+    var t = m.taken, late = !t && hxMins(m.time) < hxNowMins();
+    return '<div class="hx-med' + (t ? ' on' : late ? ' late' : '') + '"><span class="hx-mt">' + esc(hxClock(m.time)) + '</span><span class="hx-exn"><b>' + esc(m.name) + '</b><small>' + esc([m.dose, m.food ? 'with food' : ''].filter(Boolean).join(' · ')) + (t ? ' · ' + (t.skip ? 'skipped' : 'taken ' + tm(t.at)) : late ? ' · not taken yet' : '') + '</small></span>' +
+      (t ? '<button class="btn sm ghost" data-hx="untake" data-id="' + esc(m.id) + '" data-t="' + esc(m.time) + '">Undo</button>' : '<button class="btn sm pri" data-hx="take" data-id="' + esc(m.id) + '" data-t="' + esc(m.time) + '">Taken</button>' + (compact ? '' : '<button class="btn sm ghost" data-hx="skip" data-id="' + esc(m.id) + '" data-t="' + esc(m.time) + '">Skip</button>')) + '</div>';
+  }).join('');
+}
+function hxMins(t) { var p = String(t).split(':'); return +p[0] * 60 + +p[1]; }
+function hxNowMins() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+function hxClock(t) { var m = hxMins(t), h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + (h < 12 ? ' am' : ' pm'); }
+function hxApple(a, compact) {
+  if (!a) return '';
+  var t = [['steps', 'Steps', function (v) { return Math.round(v).toLocaleString(); }], ['exMin', 'Exercise', function (v) { return Math.round(v) + ' min'; }], ['kcal', 'Active', function (v) { return Math.round(v) + ' cal'; }], ['sleepH', 'Sleep', function (v) { return v + ' h'; }], ['restHr', 'Resting HR', function (v) { return Math.round(v) + ' bpm'; }], ['miles', 'Distance', function (v) { return v + ' mi'; }]]
+    .filter(function (x) { return a[x[0]] != null; });
+  if (compact) t = t.slice(0, 3);
+  return t.length ? '<div class="hx-tiles">' + t.map(function (x) { return '<div class="hx-tile"><b>' + x[2](a[x[0]]) + '</b><small>' + x[1] + '</small></div>'; }).join('') + '</div>' : '';
+}
+function hxHomeCard() {
+  if (!S.server) return '';
+  var X = S.hx || {}; if (!X.d && !X.loading && !X.err) setTimeout(function () { hxLoad(); }, 0);
+  var d = X.d; if (!d || !d.profile) return '';
+  var T = d.today, meds = (T.meds || []).filter(function (m) { return !m.taken; });
+  return '<section class="card hx-home enter"><div class="cardhd"><h2>' + svg('heart', 17) + ' Today · ' + HX_DAYL[T.wd] + '</h2><button class="link" data-act="nav" data-page="health">Health</button></div>' +
+    hxSightings(d.sightings) + hxWorkoutCard(T.workout, T.log, T.d, true) + (T.totals && T.totals.n ? '<h3 class="hx-h3">Food today</h3>' + hxTotals(T.totals, d.targets) : '') + (meds.length ? '<h3 class="hx-h3">Medicines</h3>' + hxMedsToday(meds, true) : '') + hxApple(T.apple, true) + '</section>';
+}
+function pageHealth() {
+  var X = S.hx = S.hx || {}; if (!X.d && !X.loading && !X.err) setTimeout(function () { hxLoad(); }, 0);
+  var h = '<header class="pagehd enter"><h1>Health</h1><p>Workouts made from your stats, how-to videos, a coach, medicine reminders and your Apple Health numbers. Only you can see your Health page.</p></header>';
+  if (!S.server) return h + '<div class="empty"><b>Health lives on your hub</b></div>';
+  if (!X.d) return h + '<p class="hint">' + (X.err ? esc(X.err) : 'Loading…') + '</p>';
+  var d = X.d, tab = d.profile ? (X.tab || 'today') : 'me';
+  h += '<div class="seg hx-tabs enter" role="tablist">' + [['today', 'Today'], ['food', 'Food'], ['week', 'Week plan'], ['meds', 'Medicines'], ['progress', 'Progress'], ['report', 'Report'], ['me', 'My stats & coach']].map(function (t) { return '<button role="tab" data-hx="tab" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'act' : '') + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  var T = d.today;
+  if (tab === 'today') {
+    if (d.sightings && d.sightings.length) h += '<section class="card enter"><div class="cardhd"><h2>Seen on camera — was that you?</h2></div>' + hxSightings(d.sightings) + '</section>';
+    h += '<div class="hx-grid enter"><div class="hx-col"><section class="card"><div class="cardhd"><h2>' + HX_DAYL[T.wd] + '’s workout</h2></div>' + hxWorkoutCard(T.workout, T.log, T.d, false) + '</section>' +
+      '<section class="card"><div class="cardhd"><h2>Food today</h2><button class="link" data-hx="tab" data-t="food">Log food</button></div>' + hxTotals(T.totals, d.targets) + '</section></div>' +
+      '<div class="hx-col"><section class="card"><div class="cardhd"><h2>Medicines today</h2><button class="link" data-hx="tab" data-t="meds">Edit</button></div>' + hxMedsToday(T.meds, false) + '</section>' +
+      (T.glucose ? '<section class="card"><div class="cardhd"><h2>Glucose today</h2></div><div class="hx-tiles"><div class="hx-tile"><b>' + T.glucose.last.mg + '</b><small>Latest mg/dL</small></div><div class="hx-tile"><b>' + T.glucose.avg + '</b><small>Average</small></div><div class="hx-tile"><b>' + T.glucose.inRange + '%</b><small>In range</small></div></div></section>' : '') +
+      (d.trend && d.trend.toGo != null ? '<section class="card"><div class="cardhd"><h2>Weight goal</h2></div><p class="hx-intro" style="margin:0">' + d.trend.now + ' lb · <b>' + Math.abs(d.trend.toGo) + ' lb to go</b>' + (d.trend.perWeek != null ? ' · ' + (d.trend.perWeek > 0 ? '+' : '') + d.trend.perWeek + ' lb a week' : '') + (d.trend.weeks ? ' · about ' + d.trend.weeks + ' weeks at this pace' : '') + '</p></section>' : '') +
+      '<section class="card"><div class="cardhd"><h2>Apple Health today</h2></div>' + (hxApple(T.apple) || '<p class="hint">' + (d.appleAt ? 'Nothing from Apple Health for today yet.' : 'Your iPhone sends steps, sleep, heart rate, workouts and weight here once Apple Health is turned on in the Valu Dash iPhone app (Settings → Apple Health).') + '</p>') + '</section></div></div>';
+  } else if (tab === 'food') { h += hxFoodTab(d);
+  } else if (tab === 'report') { h += hxReportTab(d);
+  } else if (tab === 'week') {
+    var P = d.plan;
+    h += '<div class="hx-bar enter"><button class="btn pri" data-hx="plan">' + svg('spark', 14) + ' ' + (P ? 'Make a new plan' : 'Make my plan') + '</button><span class="hint">' + (P ? 'Made ' + new Date(P.made).toLocaleDateString() + (P.by === 'ai' ? ' by Dash’s AI' : ' by the basic planner (no AI model installed)') + '. A new plan uses how last week felt.' : '') + (X.planning ? ' Making your plan… (AI can take a minute)' : '') + '</span></div>';
+    if (P) h += '<div class="hx-week enter">' + [1, 2, 3, 4, 5, 6, 0].map(function (i) { var w = P.week[i]; return '<section class="card' + (i === T.wd ? ' hx-today' : '') + '"><div class="cardhd"><h2>' + HX_DAYL[i] + (i === T.wd ? ' · today' : '') + '</h2></div>' + hxWorkoutCard(w, i === T.wd ? T.log : null, i === T.wd ? T.d : '', false).replace(/<div class="hx-feel">[\s\S]*?<\/div>$/, '') + '</section>'; }).join('') + '</div>';
+  } else if (tab === 'meds') {
+    var ed = X.medEdit, echos = S.data.devices.filter(function (x) { return x.type === 'echo'; });
+    h += '<section class="card enter"><div class="cardhd"><h2>Your medicines</h2><button class="btn sm" data-hx="med-new">' + svg('plus', 13) + ' Add</button></div>' +
+      (d.meds.length ? d.meds.map(function (m) { return '<div class="hx-med"><span class="hx-exn"><b>' + esc(m.name) + (m.dose ? ' · ' + esc(m.dose) : '') + '</b><small>' + m.times.map(hxClock).join(', ') + ' · ' + (m.days && m.days.length && m.days.length < 7 ? m.days.map(function (x) { return HX_DAYS[x]; }).join(' ') : 'every day') + (m.food ? ' · with food' : '') + (m.echo && m.echo.length ? ' · Echo reminder' : '') + '</small></span><button class="btn sm ghost" data-hx="med-edit" data-id="' + esc(m.id) + '">Edit</button></div>'; }).join('') : '<p class="hint">Add a medicine and Valu Dash reminds you at its times — on your phone and, if you pick one, out loud on an Echo. If you don’t mark it taken, it reminds you again 30 minutes later.</p>') + '</section>';
+    if (ed) {
+      h += '<section class="card enter hx-form" id="hx-medform"><div class="cardhd"><h2>' + (ed.id ? 'Edit ' + esc(ed.name) : 'New medicine') + '</h2></div>' +
+        '<label>Name<input class="inp" data-hf="name" value="' + esc(ed.name || '') + '" placeholder="e.g. Vitamin D"></label><label>Dose<input class="inp" data-hf="dose" value="' + esc(ed.dose || '') + '" placeholder="e.g. 1 pill, 10 mg"></label>' +
+        '<label>Times (24-hour, comma between)<input class="inp" data-hf="times" value="' + esc((ed.times || ['08:00']).join(', ')) + '" placeholder="08:00, 20:00"></label>' +
+        '<div class="hx-days"><span>Days</span>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var on = !ed.days || !ed.days.length || ed.days.indexOf(i) >= 0; return '<label class="hx-pill"><input type="checkbox" data-hday value="' + i + '"' + (on ? ' checked' : '') + '>' + HX_DAYS[i] + '</label>'; }).join('') + '</div>' +
+        '<label class="hx-ck"><input type="checkbox" data-hf="food"' + (ed.food ? ' checked' : '') + '> Take with food</label><label class="hx-ck"><input type="checkbox" data-hf="again"' + (ed.again !== false ? ' checked' : '') + '> Remind again after 30 minutes if not taken</label>' +
+        (echos.length ? '<div class="hx-days"><span>Say it on</span>' + echos.map(function (x) { return '<label class="hx-pill"><input type="checkbox" data-hecho value="' + esc(x.id) + '"' + ((ed.echo || []).indexOf(x.id) >= 0 ? ' checked' : '') + '>' + esc(x.name) + '</label>'; }).join('') + '</div>' : '') +
+        '<div class="hx-bar"><button class="btn pri" data-hx="med-save">Save</button><button class="btn ghost" data-hx="med-cancel">Cancel</button>' + (ed.id ? '<button class="btn ghost danger" data-hx="med-del">Delete</button>' : '') + '</div>' +
+        '<p class="hint">Reminders are a convenience, not a medical device — keep following your doctor’s and pharmacist’s instructions.</p></section>';
+    }
+  } else if (tab === 'progress') {
+    h += '<div class="hx-grid enter"><section class="card"><div class="cardhd"><h2>Last 7 days</h2></div><div class="hx-7">' + d.last7.map(function (x) { var dn = x.log && x.log.done; return '<div class="hx-7d' + (dn ? ' on' : x.planned ? ' miss' : '') + '"><small>' + HX_DAYS[x.wd] + '</small><b>' + (dn ? '✓' : x.planned ? '–' : '·') + '</b>' + (x.apple && x.apple.steps != null ? '<small>' + Math.round(x.apple.steps / 100) / 10 + 'k steps</small>' : '') + '</div>'; }).join('') + '</div>' +
+      '<p class="hint">✓ done · – planned but missed · · rest day</p></section>' +
+      '<section class="card"><div class="cardhd"><h2>Weight</h2></div>' + hxWeightChart(d.weights, d.profile) + '<div class="hx-bar"><input class="inp" style="max-width:140px" type="number" step="0.1" data-hf="lb" id="hx-lb" placeholder="lb today"><button class="btn" data-hx="weigh">Add</button></div></section></div>';
+  } else {
+    var p = d.profile || { days: [1, 3, 5], minutes: 30, equip: ['none'], goal: 'fit', level: 1, coach: 'nice' };
+    var ft = p.heightIn ? Math.floor(p.heightIn / 12) : '', inch = p.heightIn ? Math.round(p.heightIn % 12) : '';
+    h += '<section class="card enter hx-form" id="hx-meform"><div class="cardhd"><h2>Your stats</h2></div><div class="hx-f2">' +
+      '<label>Age<input class="inp" type="number" data-hf="age" value="' + esc(p.age || '') + '"></label><label>Sex<select class="inp" data-hf="sex"><option value="">—</option><option value="m"' + (p.sex === 'm' ? ' selected' : '') + '>Male</option><option value="f"' + (p.sex === 'f' ? ' selected' : '') + '>Female</option></select></label>' +
+      '<label>Height (ft)<input class="inp" type="number" data-hf="ft" value="' + ft + '"></label><label>(in)<input class="inp" type="number" data-hf="in" value="' + inch + '"></label>' +
+      '<label>Weight (lb)<input class="inp" type="number" step="0.1" data-hf="weightLb" value="' + esc(p.weightLb || '') + '"></label><label>Goal weight (lb)<input class="inp" type="number" step="0.1" data-hf="goalLb" value="' + esc(p.goalLb || '') + '"></label>' +
+      '<label>Goal<select class="inp" data-hf="goal">' + Object.keys(d.goals).map(function (k) { return '<option value="' + k + '"' + (p.goal === k ? ' selected' : '') + '>' + esc(d.goals[k]) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Fitness level<select class="inp" data-hf="level">' + [[1, 'Just starting'], [2, 'Some exercise'], [3, 'Fit already']].map(function (l) { return '<option value="' + l[0] + '"' + (p.level === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Minutes per workout<input class="inp" type="number" data-hf="minutes" value="' + esc(p.minutes || 30) + '"></label><label>Daily step goal<input class="inp" type="number" data-hf="stepGoal" value="' + esc(p.stepGoal || '') + '" placeholder="e.g. 8000"></label></div>' +
+      '<div class="hx-days"><span>Workout days</span>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<label class="hx-pill"><input type="checkbox" data-hday value="' + i + '"' + ((p.days || []).indexOf(i) >= 0 ? ' checked' : '') + '>' + HX_DAYS[i] + '</label>'; }).join('') + '</div>' +
+      '<div class="hx-days"><span>Equipment</span>' + d.equip.map(function (k) { return '<label class="hx-pill"><input type="checkbox" data-heq value="' + k + '"' + ((p.equip || []).indexOf(k) >= 0 ? ' checked' : '') + '>' + esc(HX_EQ[k] || k) + '</label>'; }).join('') + '</div>' +
+      '<label>Go easy on (bad knee, back, shoulder…)<input class="inp" data-hf="avoid" value="' + esc(p.avoid || '') + '"></label><label>Anything else the coach should know<input class="inp" data-hf="notes" value="' + esc(p.notes || '') + '"></label></section>' +
+      '<section class="card enter hx-form"><div class="cardhd"><h2>Your coach</h2></div><div class="hx-coach">' + HX_COACH.map(function (c) { return '<label class="hx-cc' + (p.coach === c[0] ? ' on' : '') + '"><input type="radio" name="hxcoach" data-hcoach value="' + c[0] + '"' + (p.coach === c[0] ? ' checked' : '') + '><b>' + c[1] + '</b><small>' + c[2] + '</small></label>'; }).join('') + '</div>' +
+      '<div class="hx-f2"><label>Nudge me at (if I haven’t started)<input class="inp" type="time" data-hf="nudgeAt" value="' + esc(p.nudgeAt || '') + '"></label></div>' +
+      (S.data.devices.some(function (x) { return x.type === 'echo'; }) ? '<div class="hx-days"><span>Also say it on</span>' + S.data.devices.filter(function (x) { return x.type === 'echo'; }).map(function (x) { return '<label class="hx-pill"><input type="checkbox" data-hnecho value="' + esc(x.id) + '"' + ((p.nudgeEcho || []).indexOf(x.id) >= 0 ? ' checked' : '') + '>' + esc(x.name) + '</label>'; }).join('') + '</div>' : '') +
+      '<div class="hx-bar"><button class="btn sm ghost" data-hx="coach-try">' + svg('echo', 13) + ' Hear a sample</button></div></section>' +
+      hxStatsExtra(d) + '<div class="hx-bar enter"><button class="btn pri" data-hx="me-save">' + (d.profile ? 'Save' : 'Save and make my plan') + '</button></div>' +
+      '<p class="hint enter">General fitness guidance, not medical advice. Check with your doctor before starting a new exercise program, especially with a health condition.</p>';
+  }
+  return h + hxOverlay() + hxOverlay2();
+}
+function hxWeightChart(w, p) {
+  if (!w || w.length < 2) return '<p class="hint">' + (w && w.length ? 'Latest: ' + w[0].lb + ' lb. Add another day to see a line.' : 'No weights yet.') + '</p>';
+  var vs = w.map(function (x) { return x.lb; }); if (p && p.goalLb) vs.push(p.goalLb);
+  var lo = Math.min.apply(null, vs) - 2, hi = Math.max.apply(null, vs) + 2, W = 320, Hh = 110, n = w.length;
+  var pts = w.map(function (x, i) { return (i / (n - 1) * W).toFixed(1) + ',' + (Hh - (x.lb - lo) / (hi - lo) * Hh).toFixed(1); }).join(' ');
+  var g = p && p.goalLb ? (Hh - (p.goalLb - lo) / (hi - lo) * Hh).toFixed(1) : null, ch = w[n - 1].lb - w[0].lb;
+  return '<svg class="hx-chart" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none">' + (g ? '<line x1="0" x2="' + W + '" y1="' + g + '" y2="' + g + '" class="hx-goal"/>' : '') + '<polyline points="' + pts + '"/></svg>' +
+    '<p class="hint">' + w[n - 1].lb + ' lb now · ' + (ch <= 0 ? '' : '+') + Math.round(ch * 10) / 10 + ' lb since ' + new Date(w[0].d + 'T12:00').toLocaleDateString() + (p && p.goalLb ? ' · goal ' + p.goalLb + ' lb' : '') + '</p>';
+}
+function hxOverlay() {
+  var X = S.hx || {}, v = X.vid, W = X.wo, h = '';
+  if (v) h += '<div class="hx-ov" data-hx="vid-x"><div class="hx-ovbox"><div class="cardhd"><h2>' + esc(v.q) + '</h2><button class="iconbtn" data-hx="vid-x" aria-label="Close">✕</button></div>' +
+    (v.loading ? '<p class="hint">Finding a video…</p>' : v.id ? '<div class="hx-yt"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(v.id) + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="' + esc(v.title || v.q) + '"></iframe></div><p class="hint">' + esc(v.title || '') + ' · <a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener">Open on YouTube</a></p>'
+      : '<p class="hint">The hub’s search didn’t find a video. <a href="' + esc(v.search || 'https://www.youtube.com') + '" target="_blank" rel="noopener">Search YouTube</a></p>') + '</div></div>';
+  if (W) {
+    var st = W.steps[W.i], e = st && W.ex[st.e], rest = W.restEnd && W.restEnd > Date.now();
+    h += '<div class="hx-ov hx-wo"><div class="hx-ovbox"><div class="cardhd"><h2>' + esc(W.title) + '</h2><button class="iconbtn" data-hx="wo-x" aria-label="Stop workout">✕</button></div>' +
+      (st ? '<div class="hx-wobar"><i style="width:' + Math.round(W.i / W.steps.length * 100) + '%"></i></div>' +
+        (rest ? '<div class="hx-big"><small>Rest</small><b id="hx-rest">' + Math.ceil((W.restEnd - Date.now()) / 1000) + '</b><small>Next: ' + esc(e.name) + ' — set ' + st.s + ' of ' + st.n + '</small></div><div class="hx-bar"><button class="btn" data-hx="wo-skiprest">Skip rest</button></div>'
+          : '<div class="hx-big"><small>Set ' + st.s + ' of ' + st.n + '</small><b>' + esc(e.name) + '</b><small>' + esc(e.reps) + (e.tip ? ' · ' + esc(e.tip) : '') + '</small></div><div class="hx-bar"><button class="btn pri" data-hx="wo-next">✓ Set done</button><button class="btn ghost" data-hx="vid" data-q="' + esc(e.name) + '">' + svg('play', 13) + ' How-to</button><button class="btn ghost" data-hx="wo-skipex">Skip exercise</button></div>')
+        : '<div class="hx-big"><b>Workout done!</b><small>How did it feel? Your next plan uses this.</small></div><div class="hx-bar">' + [['easy', 'Too easy'], ['ok', 'Just right'], ['hard', 'Too hard']].map(function (f) { return '<button class="btn" data-hx="feel" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>') +
+      '</div></div>';
+  }
+  return h;
+}
+function hxSay(t) { try { if (!window.speechSynthesis || lp('hxQuiet', false)) return; var u = new SpeechSynthesisUtterance(t); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function hxStart() {
+  var T = S.hx.d.today, w = T.workout; if (!w || w.rest) return;
+  var steps = []; (w.exercises || []).forEach(function (e, i) { if (T.log && T.log.ex && T.log.ex[i]) return; var n = Math.max(1, parseInt(e.sets, 10) || 1); for (var s = 1; s <= n; s++) steps.push({ e: i, s: s, n: n }); });
+  S.hx.wo = { title: w.title, ex: w.exercises, steps: steps, i: 0, t0: Date.now() };
+  if (steps.length) { var e0 = w.exercises[steps[0].e]; req('GET', 'api/health/coach').then(function (r) { hxSay((r.say || 'Let’s go.') + ' First: ' + e0.name + ', ' + e0.reps + '.'); }, function () { hxSay('First: ' + e0.name); }); }
+  renderPage(true);
+}
+function hxNext(skipEx) {
+  var W = S.hx.wo, st = W.steps[W.i]; if (!st) return;
+  if (skipEx) { while (W.steps[W.i] && W.steps[W.i].e === st.e) W.i++; }
+  else { W.i++; if (!W.steps[W.i] || W.steps[W.i].e !== st.e) hxPost('api/health/log', { ex: st.e, on: true }); }
+  var nx = W.steps[W.i], e = W.ex[st.e];
+  if (!nx) { hxPost('api/health/log', { done: true, minutes: Math.round((Date.now() - W.t0) / 60000) }); hxSay('Workout done. Nice work.'); renderPage(true); return; }
+  var ne = W.ex[nx.e];
+  if (!skipEx && e.rest > 0) { W.restEnd = Date.now() + e.rest * 1000; hxSay('Rest ' + e.rest + ' seconds.'); hxTimer(); }
+  else { W.restEnd = 0; hxSay(ne.name + ', ' + ne.reps); }
+  renderPage(true);
+}
+function hxTimer() {
+  clearInterval(hxTimer.iv); hxTimer.iv = setInterval(function () {
+    var W = S.hx && S.hx.wo; if (!W || !W.restEnd) { clearInterval(hxTimer.iv); return; }
+    var left = Math.ceil((W.restEnd - Date.now()) / 1000), el = document.getElementById('hx-rest');
+    if (left <= 0) { W.restEnd = 0; clearInterval(hxTimer.iv); var nx = W.steps[W.i]; if (nx) hxSay('Go. ' + W.ex[nx.e].name + ', ' + W.ex[nx.e].reps); renderPage(true); return; }
+    if (left === 3) hxSay('3, 2, 1'); if (el) el.textContent = left;
+  }, 250);
+}
+function hxForm(id) {
+  var f = document.getElementById(id), o = {}; if (!f) return o;
+  f.querySelectorAll('[data-hf]').forEach(function (x) { o[x.getAttribute('data-hf')] = x.type === 'checkbox' ? x.checked : x.value; });
+  if (f.querySelector('[data-hday]')) o.days = [].slice.call(f.querySelectorAll('[data-hday]:checked')).map(function (x) { return +x.value; });
+  return o;
+}
+document.addEventListener('click', function (ev) {
+  var a = ev.target.closest && ev.target.closest('[data-hx]'); if (!a) return;
+  var k = a.getAttribute('data-hx'), X = S.hx = S.hx || {};
+  if (a.classList.contains('hx-ov') && ev.target !== a) return;   // clicks inside the video box don't close it
+  if (ev.target.closest('a[href]')) return; ev.preventDefault();
+  if (k === 'tab') { X.tab = a.getAttribute('data-t'); X.medEdit = null; if (S.page !== 'health') { S.page = 'health'; render(); } else renderPage(); return; }
+  if (k === 'ex') { var on = a.getAttribute('aria-pressed') !== 'true'; hxPost('api/health/log', { d: a.getAttribute('data-d') || undefined, ex: +a.getAttribute('data-i'), on: on }); return; }
+  if (k === 'feel') { hxPost('api/health/log', { done: true, feel: a.getAttribute('data-f') }, 'Saved — nice work'); X.wo = null; return; }
+  if (k === 'start') { if (!X.d) return; hxStart(); return; }
+  if (k === 'wo-next') { hxNext(false); return; } if (k === 'wo-skipex') { hxNext(true); return; }
+  if (k === 'wo-skiprest') { X.wo.restEnd = 0; var nx = X.wo.steps[X.wo.i]; if (nx) hxSay(X.wo.ex[nx.e].name); renderPage(true); return; }
+  if (k === 'wo-x') { X.wo = null; clearInterval(hxTimer.iv); try { speechSynthesis.cancel(); } catch (e) {} renderPage(true); return; }
+  if (k === 'vid') { var q = a.getAttribute('data-q'); X.vid = { q: q, loading: true }; renderPage(true);
+    req('GET', 'api/health/video?q=' + encodeURIComponent(q)).then(function (r) { if (X.vid && X.vid.q === q) { X.vid = { q: q, id: r.id, title: r.title, search: r.search }; renderPage(true); } }, function () { if (X.vid) { X.vid = { q: q, search: 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to do ' + q) }; renderPage(true); } }); return; }
+  if (k === 'vid-x') { X.vid = null; renderPage(true); return; }
+  if (k === 'take' || k === 'skip' || k === 'untake') { hxPost('api/health/take', { id: a.getAttribute('data-id'), time: a.getAttribute('data-t'), skip: k === 'skip', undo: k === 'untake' }, k === 'take' ? 'Marked as taken' : null); return; }
+  if (k === 'med-new') { X.medEdit = { times: ['08:00'], again: true }; renderPage(true); setTimeout(function () { var f = document.getElementById('hx-medform'); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50); return; }
+  if (k === 'med-edit') { X.medEdit = JSON.parse(JSON.stringify(X.d.meds.filter(function (m) { return m.id === a.getAttribute('data-id'); })[0] || {})); renderPage(true); setTimeout(function () { var f = document.getElementById('hx-medform'); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50); return; }
+  if (k === 'med-cancel') { X.medEdit = null; renderPage(true); return; }
+  if (k === 'med-del') { hxPost('api/health/med', { id: X.medEdit.id, remove: true }, 'Deleted').then(function () { X.medEdit = null; }); return; }
+  if (k === 'med-save') { var m = hxForm('hx-medform'), fm = document.getElementById('hx-medform'); m.id = X.medEdit.id; m.echo = [].slice.call(fm.querySelectorAll('[data-hecho]:checked')).map(function (x) { return x.value; }); if (m.days.length === 7) m.days = [];
+    hxPost('api/health/med', m, 'Saved').then(function () { X.medEdit = null; }); return; }
+  if (k === 'weigh') { var lb = document.getElementById('hx-lb'); hxPost('api/health/weight', { lb: lb && lb.value }, 'Weight saved'); return; }
+  if (k === 'plan') { X.planning = true; renderPage(true); hxPost('api/health/plan', {}, 'Your new plan is ready').then(function () { X.planning = false; }, function () { X.planning = false; renderPage(true); }); return; }
+  if (k === 'coach-try') { var c = document.querySelector('[data-hcoach]:checked'), had = X.d.profile;
+    var lines = { nice: 'Time for your workout — you’ve got this.', firm: 'Workout time. No excuses today — get moving.', mean: 'Get your lazy butt off that couch and start walking. Now.' };
+    hxSay(lines[c ? c.value : 'nice']); toast(lines[c ? c.value : 'nice']); return; }
+  if (k === 'me-save') { var b = hxForm('hx-meform'), first = !X.d.profile;
+    b.heightIn = (+b.ft || 0) * 12 + (+b['in'] || 0) || null; b.equip = [].slice.call(document.querySelectorAll('[data-heq]:checked')).map(function (x) { return x.value; });
+    var cc = document.querySelector('[data-hcoach]:checked'); b.coach = cc ? cc.value : 'nice'; var na = document.querySelector('[data-hf="nudgeAt"]'); b.nudgeAt = na ? na.value : '';
+    b.nudgeEcho = [].slice.call(document.querySelectorAll('[data-hnecho]:checked')).map(function (x) { return x.value; });
+    Object.assign(b, hxForm('hx-medinfo')); var cf = document.querySelector('[data-hf="camFood"]'); b.camFood = !!(cf && cf.checked); b.camIds = [].slice.call(document.querySelectorAll('[data-hcam]:checked')).map(function (x) { return x.value; });
+    hxPost('api/health/profile', b, first ? null : 'Saved').then(function () { if (first || !X.d.plan) { X.tab = 'week'; X.planning = true; renderPage(true); return hxPost('api/health/plan', {}, 'Your plan is ready').then(function () { X.planning = false; }); } }); return; }
+});
+document.addEventListener('change', function (ev) { var x = ev.target; if (x && x.hasAttribute && x.hasAttribute('data-hcoach')) document.querySelectorAll('.hx-cc').forEach(function (l) { l.classList.toggle('on', !!l.querySelector('input:checked')); }); });
+// ---------- Health 0.7.239: food log, targets, camera sightings, daily report ----------
+function hxBar(label, v, lim, unit) {
+  var pct = lim ? Math.min(100, v / lim * 100) : 0, over = lim && v > lim;
+  return '<div class="hx-tb"><span class="hx-tbl">' + label + '</span><span class="hx-tbv' + (over ? ' over' : '') + '"><b>' + v + '</b>' + (lim ? ' / ' + lim : '') + ' ' + unit + '</span>' + (lim ? '<span class="hx-tbbar"><i class="' + (over ? 'over' : '') + '" style="width:' + pct + '%"></i></span>' : '') + '</div>';
+}
+function hxTotals(tt, tg) {
+  tg = tg || {};
+  return '<div class="hx-tbs">' + hxBar('Calories', tt.kcal, tg.kcal, '') + hxBar('Carbs', tt.carbs, tg.carbs, 'g') + hxBar('Sugar', tt.sugar, tg.sugar, 'g') + hxBar('Protein', tt.protein, 0, 'g') + '</div>';
+}
+function hxSightings(list) {
+  if (!list || !list.length) return '';
+  return list.map(function (sg) {
+    var carbs = sg.items.reduce(function (a, x) { return a + (x.total.carbs || 0); }, 0);
+    return '<div class="hx-sg"><img src="api/health/pic?id=' + esc(sg.id) + '" alt="" loading="lazy"><div class="hx-exn"><b>' + esc(sg.camName) + ' · ' + tm(sg.t) + '</b><small>' + sg.items.map(function (x) { return (x.qty !== 1 ? x.qty + ' × ' : '') + esc((x.brand ? x.brand + ' ' : '') + x.name) + (x.total.kcal != null ? ' (' + Math.round(x.total.kcal) + ' cal, ' + Math.round(x.total.carbs || 0) + ' g carbs)' : ''); }).join(', ') + '</small>' +
+      '<div class="hx-bar" style="margin:6px 0 0"><button class="btn sm pri" data-hx="claim" data-id="' + esc(sg.id) + '">That was me</button><button class="btn sm ghost" data-hx="noclaim" data-id="' + esc(sg.id) + '">Not me</button></div></div></div>';
+  }).join('');
+}
+function hxFoodList(list, d) {
+  if (!list || !list.length) return '<p class="hint">Nothing logged ' + (d === (S.hx.d && S.hx.d.today.d) ? 'today' : 'this day') + '. Type it above, scan a barcode, or say “Hey Dash, I had a banana”.</p>';
+  return list.slice().reverse().map(function (x) {
+    var by = { voice: '🎙', barcode: '▥', camera: '📷', typed: '' }[x.by] || '';
+    return '<div class="hx-fd"><span class="hx-mt">' + tm(x.t) + '</span><input class="inp hx-q" type="number" step="0.5" min="0" value="' + x.qty + '" data-hfq="' + esc(x.id) + '" data-d="' + esc(d) + '" aria-label="How many"><span class="hx-exn"><b>' + esc((x.brand ? x.brand + ' ' : '') + x.name) + ' <small style="display:inline">' + by + '</small></b><small>' +
+      (x.total.kcal != null ? Math.round(x.total.kcal) + ' cal · ' + Math.round(x.total.carbs || 0) + ' g carbs · ' + Math.round(x.total.sugar || 0) + ' g sugar · ' + Math.round(x.total.protein || 0) + ' g protein' : 'No numbers found — <button class="link" data-hx="food-fix" data-id="' + esc(x.id) + '" data-d="' + esc(d) + '">add them</button>') + (x.serving ? ' · per ' + esc(x.serving) : '') + '</small></span>' +
+      '<button class="iconbtn" data-hx="food-del" data-id="' + esc(x.id) + '" data-d="' + esc(d) + '" aria-label="Remove">✕</button></div>';
+  }).join('');
+}
+function hxFoodTab(d) {
+  var X = S.hx, fd = X.foodDay && X.foodDay.d !== d.today.d ? X.foodDay : null, list = fd ? fd.list : d.today.food, tt = fd ? fd.totals : d.today.totals, dd = fd ? fd.d : d.today.d;
+  var h = '<section class="card enter"><div class="cardhd"><h2>Log food</h2></div><div class="hx-bar" style="margin-top:0"><input class="inp" id="hx-foodtxt" style="flex:1;min-width:200px" placeholder="e.g. 2 slices of pizza and a Coke" enterkeyhint="done"><button class="btn pri" data-hx="food-add">' + (X.adding ? 'Looking up…' : 'Log it') + '</button><button class="btn" data-hx="scan">▥ Scan barcode</button></div>' +
+    '<p class="hint" style="margin:0">Numbers come from Valu Dash’s food table, Open Food Facts and the hub’s AI — they’re estimates. Fix the amount if it’s off.</p></section>';
+  if (d.sightings && d.sightings.length) h += '<section class="card enter"><div class="cardhd"><h2>Seen on camera</h2></div>' + hxSightings(d.sightings) + '</section>';
+  var prev = new Date(dd + 'T12:00:00'); prev.setDate(prev.getDate() - 1); var nx = new Date(dd + 'T12:00:00'); nx.setDate(nx.getDate() + 1);
+  var ymd = function (t) { return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); };
+  h += '<section class="card enter"><div class="hx-dayhd"><button class="iconbtn" data-hx="food-day" data-d="' + ymd(prev) + '" aria-label="Day before">‹</button><h2>' + (dd === d.today.d ? 'Today' : new Date(dd + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })) + '</h2>' + (dd !== d.today.d ? '<button class="iconbtn" data-hx="food-day" data-d="' + ymd(nx) + '" aria-label="Next day">›</button>' : '') + '</div>' +
+    hxTotals(tt, d.targets) + hxFoodList(list, dd) + '</section>';
+  return h;
+}
+function hxReportTab(d) {
+  var X = S.hx, p = d.profile || {}, r = d.reports && d.reports[0], admin = may('admin');
+  var h = '<section class="card enter"><div class="cardhd"><h2>' + (r ? 'Report · ' + new Date(r.d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : 'Your daily report') + '</h2><span class="hx-bar" style="margin:0"><button class="btn sm" data-hx="rep-now">Make it now</button>' + (d.mail.ready ? '<button class="btn sm ghost" data-hx="rep-mail">Email it now</button>' : '') + '</span></div>' +
+    (r ? '<p class="hx-intro">' + esc(r.intro) + '</p><div class="hx-rl">' + r.lines.map(function (l) { return '<div><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') + '</div>' : '<p class="hint">Each day at the time you pick, Valu Dash adds up your food, workout, steps, sleep, medicines, glucose and weight — and tells you how you did, in your coach’s voice.</p>') + '</section>';
+  if (d.reports && d.reports.length > 1) h += '<section class="card enter"><div class="cardhd"><h2>Earlier reports</h2></div>' + d.reports.slice(1).map(function (o) { return '<details class="hx-old"><summary>' + new Date(o.d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' — ' + esc(o.intro.slice(0, 80)) + '</summary><div class="hx-rl">' + o.lines.map(function (l) { return '<div><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') + '</div></details>'; }).join('') + '</section>';
+  h += '<section class="card enter hx-form" id="hx-repform"><div class="cardhd"><h2>When and where</h2></div><div class="hx-f2"><label>Send it at<input class="inp" type="time" data-hf="reportAt" value="' + esc(p.reportAt || '') + '"></label><label>Email address<input class="inp" type="email" data-hf="reportEmail" value="' + esc(p.reportEmail || '') + '" placeholder="you@example.com"></label></div>' +
+    '<label class="hx-ck"><input type="checkbox" data-hf="reportPush"' + (p.reportPush !== false ? ' checked' : '') + '> Notification on my phone</label><label class="hx-ck"><input type="checkbox" data-hf="reportMail"' + (p.reportMail ? ' checked' : '') + '> Email it to me' + (d.mail.ready ? '' : ' <small>(email isn’t set up on this hub yet' + (admin ? ' — below' : ' — ask the owner') + ')</small>') + '</label>' +
+    '<div class="hx-bar"><button class="btn pri" data-hx="rep-save">Save</button></div></section>';
+  if (admin) { var M = X.mail || {}; if (!X.mail && !X.mailLoading) { X.mailLoading = true; req('GET', 'api/health/mail').then(function (m) { X.mail = m; renderPage(true); }); }
+    h += '<section class="card enter hx-form" id="hx-mailform"><div class="cardhd"><h2>Email server (whole hub)</h2></div><p class="hint" style="margin-top:0">For Gmail: smtp.gmail.com, port 465, your Gmail address, and an <b>app password</b> (Google Account → Security → App passwords). iCloud: smtp.mail.me.com, port 587, an app-specific password.</p><div class="hx-f2">' +
+      '<label>Server<input class="inp" data-hf="host" value="' + esc(M.host || '') + '" placeholder="smtp.gmail.com"></label><label>Port<input class="inp" type="number" data-hf="port" value="' + esc(M.port || 465) + '"></label>' +
+      '<label>Sign-in (email)<input class="inp" data-hf="user" value="' + esc(M.user || '') + '" autocomplete="off"></label><label>App password<input class="inp" type="password" data-hf="pass" placeholder="' + (M.hasPass ? 'saved — leave empty to keep' : '') + '" autocomplete="new-password"></label>' +
+      '<label>Send as (optional)<input class="inp" data-hf="from" value="' + esc(M.from || '') + '"></label><label>Send a test to<input class="inp" data-hf="test" placeholder="you@example.com"></label></div><div class="hx-bar"><button class="btn pri" data-hx="mail-save">Save' + ' &amp; test</button></div></section>'; }
+  return h;
+}
+function hxStatsExtra(d) {
+  var p = d.profile || {}, camsL = S.data.devices.filter(function (x) { return x.type === 'camera'; }), V = d.vision || {};
+  return '<section class="card enter hx-form" id="hx-medinfo"><div class="cardhd"><h2>Health conditions and targets</h2></div>' +
+    '<label>Conditions (comma between, e.g. type 2 diabetes, high blood pressure)<input class="inp" data-hf="conditions" value="' + esc((p.conditions || []).join(', ')) + '"></label><div class="hx-f2">' +
+    '<label>Calories a day<input class="inp" type="number" data-hf="kcalTarget" value="' + esc(p.kcalTarget || '') + '"></label><label>Carbs a day (g)<input class="inp" type="number" data-hf="carbDay" value="' + esc(p.carbDay || '') + '"></label>' +
+    '<label>Carbs per meal (g)<input class="inp" type="number" data-hf="carbMeal" value="' + esc(p.carbMeal || '') + '"></label><label>Sugar a day (g)<input class="inp" type="number" data-hf="sugarDay" value="' + esc(p.sugarDay || '') + '"></label>' +
+    '<label>Glucose low alert (mg/dL)<input class="inp" type="number" data-hf="glucoseLow" value="' + esc(p.glucoseLow || '') + '"></label><label>Glucose high alert (mg/dL)<input class="inp" type="number" data-hf="glucoseHigh" value="' + esc(p.glucoseHigh || '') + '"></label></div>' +
+    '<p class="hint" style="margin-top:0">Use the targets your doctor or dietitian gave you. Going over one sends you a notification. Glucose alerts use readings your iPhone sends from Apple Health (e.g. from a Dexcom or Libre).</p></section>' +
+    '<section class="card enter hx-form"><div class="cardhd"><h2>Camera food tracking</h2></div><label class="hx-ck"><input type="checkbox" data-hf="camFood"' + (p.camFood ? ' checked' : '') + '> Watch for me eating on these cameras</label>' +
+    (camsL.length ? '<div class="hx-days"><span>Cameras</span>' + camsL.map(function (c) { return '<label class="hx-pill"><input type="checkbox" data-hcam value="' + esc(c.id) + '"' + ((p.camIds || []).indexOf(c.id) >= 0 ? ' checked' : '') + '>' + esc(c.name) + '</label>'; }).join('') + '</div>' : '<p class="hint">No cameras on this hub.</p>') +
+    '<p class="hint">When the camera sees someone eating, the hub’s own AI (on your server — nothing goes to the internet) guesses the food and asks “Was that you?”. It can’t tell people apart yet, so everyone who turned this on for that camera gets asked. Pictures are deleted after 2 days.</p>' +
+    '<p class="hint">Picture AI: <b>' + esc(V.model || '') + '</b> — ' + (V.ok ? 'ready' : esc(V.err || 'checking…')) + (!V.ok && may('admin') ? ' <button class="btn sm" data-hx="vis-install">Download it (about 6 GB)</button>' : '') + '</p></section>';
+}
+function hxBarcode(code) {
+  code = String(code || '').replace(/\D/g, ''); if (!code) return; var X = S.hx; X.scan = null; X.bc = { code: code, loading: true }; renderPage(true);
+  req('POST', 'api/health/food/lookup', { barcode: code }).then(function (r) { X.bc = { code: code, item: r.items[0] }; renderPage(true); }, function (e) { X.bc = { code: code, err: e.message }; renderPage(true); });
+}
+window.hxBarcode = hxBarcode;   // the iPhone/iPad app calls this after its native scanner reads a code
+function hxScan() {
+  var X = S.hx;
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.vdNative) { window.webkit.messageHandlers.vdNative.postMessage('scan:barcode'); return; } } catch (e) {}
+  if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { var c = prompt('Type the numbers under the barcode'); if (c) hxBarcode(c); return; }
+  X.scan = { on: true }; renderPage(true);
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) {
+    var v = document.getElementById('hx-scanv'); if (!v || !X.scan) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    X.scan.st = st; v.srcObject = st; v.play();
+    var det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+    var loop = function () { if (!X.scan) return; det.detect(v).then(function (r) { if (r && r[0] && X.scan) { hxScanStop(); hxBarcode(r[0].rawValue); } else setTimeout(loop, 250); }, function () { setTimeout(loop, 400); }); };
+    loop();
+  }, function () { X.scan = null; renderPage(true); var c = prompt('No camera — type the numbers under the barcode'); if (c) hxBarcode(c); });
+}
+function hxScanStop() { var X = S.hx; if (X.scan && X.scan.st) X.scan.st.getTracks().forEach(function (t) { t.stop(); }); X.scan = null; renderPage(true); }
+function hxOverlay2() {
+  var X = S.hx || {}, h = '';
+  if (X.scan) h += '<div class="hx-ov"><div class="hx-ovbox"><div class="cardhd"><h2>Point at the barcode</h2><button class="iconbtn" data-hx="scan-x" aria-label="Close">✕</button></div><video id="hx-scanv" playsinline muted style="width:100%;border-radius:12px;background:#000"></video></div></div>';
+  if (X.bc) { var it = X.bc.item;
+    h += '<div class="hx-ov"><div class="hx-ovbox" style="width:min(480px,100%)"><div class="cardhd"><h2>Barcode ' + esc(X.bc.code) + '</h2><button class="iconbtn" data-hx="bc-x" aria-label="Close">✕</button></div>' +
+      (X.bc.loading ? '<p class="hint">Looking it up…</p>' : X.bc.err ? '<p class="hint">' + esc(X.bc.err) + '</p>' :
+        '<div class="hx-big" style="padding:10px"><b style="font-size:1.4em">' + esc((it.brand ? it.brand + ' ' : '') + it.name) + '</b><small>Per ' + esc(it.serving) + ': ' + [it.per.kcal != null ? Math.round(it.per.kcal) + ' cal' : '', it.per.carbs != null ? it.per.carbs + ' g carbs' : '', it.per.sugar != null ? it.per.sugar + ' g sugar' : '', it.per.protein != null ? it.per.protein + ' g protein' : ''].filter(Boolean).join(' · ') + '</small></div>' +
+        '<div class="hx-bar" style="justify-content:center"><label class="hx-ck" style="color:#fff">How many <input class="inp" id="hx-bcq" type="number" step="0.5" value="1" style="width:80px"></label><button class="btn pri" data-hx="bc-add">Log it</button></div>') + '</div></div>'; }
+  if (X.fix) h += '<div class="hx-ov"><div class="hx-ovbox hx-form" id="hx-fixform" style="width:min(480px,100%)"><div class="cardhd"><h2>Numbers for ' + esc(X.fix.name) + '</h2><button class="iconbtn" data-hx="fix-x" aria-label="Close">✕</button></div><div class="hx-f2">' +
+    ['kcal', 'carbs', 'sugar', 'protein', 'fat'].map(function (k) { return '<label style="color:#ddd">' + { kcal: 'Calories', carbs: 'Carbs (g)', sugar: 'Sugar (g)', protein: 'Protein (g)', fat: 'Fat (g)' }[k] + '<input class="inp" type="number" data-hf="' + k + '"></label>'; }).join('') + '</div><div class="hx-bar"><button class="btn pri" data-hx="fix-save">Save</button></div></div></div>';
+  return h;
+}
+document.addEventListener('change', function (ev) {
+  var x = ev.target; if (!x || !x.getAttribute || !x.getAttribute('data-hfq')) return;
+  req('POST', 'api/health/food/edit', { id: x.getAttribute('data-hfq'), d: x.getAttribute('data-d'), qty: +x.value }).then(function () { hxDay(x.getAttribute('data-d')); }, function (e) { toast(e.message, true); });
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target && ev.target.id === 'hx-foodtxt') { ev.preventDefault(); var b = document.querySelector('[data-hx="food-add"]'); if (b) b.click(); } });
+document.addEventListener('click', function (ev) {
+  var a = ev.target.closest && ev.target.closest('[data-hx]'); if (!a) return;
+  var k = a.getAttribute('data-hx'), X = S.hx = S.hx || {};
+  if (k === 'food-add') { var t = document.getElementById('hx-foodtxt'); if (!t || !t.value.trim() || X.adding) return; X.adding = true; renderPage(true);
+    req('POST', 'api/health/food', { text: t.value }).then(function (r) { X.adding = false; toast('Logged ' + r.added.map(function (x) { return x.name; }).join(', ')); X.foodDay = null; hxLoad(true); }, function (e) { X.adding = false; toast(e.message, true); renderPage(true); }); return; }
+  if (k === 'scan') { hxScan(); return; } if (k === 'scan-x') { hxScanStop(); return; }
+  if (k === 'bc-x') { X.bc = null; renderPage(true); return; }
+  if (k === 'bc-add') { var q = document.getElementById('hx-bcq'); hxPost('api/health/food', { barcode: X.bc.code, qty: q ? +q.value : 1 }, 'Logged').then(function () { X.bc = null; }); return; }
+  if (k === 'food-del') { req('POST', 'api/health/food/edit', { id: a.getAttribute('data-id'), d: a.getAttribute('data-d'), remove: true }).then(function () { hxDay(a.getAttribute('data-d')); }); return; }
+  if (k === 'food-day') { hxDay(a.getAttribute('data-d')); return; }
+  if (k === 'food-fix') { var fd = (X.foodDay && X.foodDay.d === a.getAttribute('data-d') ? X.foodDay.list : X.d.today.food).filter(function (x) { return x.id === a.getAttribute('data-id'); })[0]; if (fd) { X.fix = { id: fd.id, d: a.getAttribute('data-d'), name: fd.name }; renderPage(true); } return; }
+  if (k === 'fix-x') { X.fix = null; renderPage(true); return; }
+  if (k === 'fix-save') { var tot = {}; document.querySelectorAll('#hx-fixform [data-hf]').forEach(function (i) { tot[i.getAttribute('data-hf')] = i.value; }); var fx = X.fix;
+    req('POST', 'api/health/food/edit', { id: fx.id, d: fx.d, total: tot }).then(function () { X.fix = null; hxDay(fx.d); }, function (e) { toast(e.message, true); }); return; }
+  if (k === 'claim' || k === 'noclaim') { hxPost('api/health/claim', { id: a.getAttribute('data-id'), yes: k === 'claim' }, k === 'claim' ? 'Added to your food log' : null); return; }
+  if (k === 'rep-now' || k === 'rep-mail') { req('POST', 'api/health/report', { mail: k === 'rep-mail' }).then(function (r) { toast(r.mail ? 'Email ' + r.mail : 'Report made'); hxLoad(true); }, function (e) { toast(e.message, true); }); return; }
+  if (k === 'rep-save') { var b = hxForm('hx-repform'); hxPost('api/health/profile', b, 'Saved'); return; }
+  if (k === 'mail-save') { var mb = hxForm('hx-mailform'); req('POST', 'api/health/mail', mb).then(function (m) { X.mail = m; toast(mb.test ? 'Saved — test email sent to ' + mb.test : 'Saved'); hxLoad(true); }, function (e) { toast(e.message, true); }); return; }
+  if (k === 'vis-install') { req('POST', 'api/health/vision', { install: true }).then(function () { toast('Downloading the picture AI — this takes a while'); hxLoad(true); }); return; }
+});
+function hxDay(d) {
+  var X = S.hx; if (d === X.d.today.d) { X.foodDay = null; hxLoad(true); return; }
+  req('GET', 'api/health/day?d=' + d).then(function (r) { X.foodDay = r; renderPage(true); }, function (e) { toast(e.message, true); });
+}
 function pageInsights() {
   var I = S.ins = S.ins || {}; if (!I.rep && !I.loading && !I.err) setTimeout(loadInsights, 0);
   var h = '<header class="pagehd enter"><h1>Insights</h1><p>How your home is used, an estimate of its power, ideas for schedules — and a plain-English report from AI running on your own server.</p></header>';
@@ -12861,7 +13259,7 @@ function saveProp(patch, msg) { return req('POST', 'api/property', patch).then(f
 
 /* ---------- My Spaces: pages you build yourself — devices from any room, cameras, widgets, routines, shortcuts ---------- */
 var SP_WIDGETS = [['clock', 'Clock', 'clock'], ['calendar', 'Calendar', 'cal'], ['weather', 'Weather', 'csun'], ['news', 'News', 'news'], ['volume', 'Speaker volume', 'volup']];
-var SP_LINKS = [['media', 'Media', 'music'], ['insights', 'Insights', 'spark'], ['lists', 'Lists', 'list'], ['reminders', 'Reminders', 'bell'], ['broadcast', 'Announce', 'mega'], ['cameras', 'Cameras', 'camera'], ['routines', 'Routines', 'play'], ['activity', 'Activity', 'auto']];
+var SP_LINKS = [['health', 'Health', 'heart'], ['media', 'Media', 'music'], ['insights', 'Insights', 'spark'], ['lists', 'Lists', 'list'], ['reminders', 'Reminders', 'bell'], ['broadcast', 'Announce', 'mega'], ['cameras', 'Cameras', 'camera'], ['routines', 'Routines', 'play'], ['activity', 'Activity', 'auto']];
 function spaces() { var l = lp('spaces', []); return Array.isArray(l) ? l : []; }
 function saveSpaces(l) { pref('spaces', l); renderSide(); renderPage(true); }
 function spaceById(id) { return spaces().filter(function (x) { return x.id === id; })[0]; }
@@ -13269,6 +13667,7 @@ function evOpen(et, ec, g) {
 }
 function openAlert(a, how) {
   how = how || a.open; var d = a.cam && dev(a.cam);
+  if (/^(medicine|coach|healthwarn|healthreport|foodseen)$/.test(a.group)) { closeDrawer(); S.page = 'health'; render(); return; }
   if (a.group === 'calendar' || a.group === 'reminder') { closeDrawer(); S.page = a.group === 'reminder' ? 'reminders' : 'calendar'; render(); return; }
   if (!d) { S.page = 'alerts'; render(); return; }
   if (d.type === 'camera' && how === 'live') { goPage('cam', { camId: d.id, camMode: 'live' }); return; }
@@ -16685,7 +17084,7 @@ function setIcon(href) {
   var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = href; document.head.appendChild(a);
   var f = document.createElement('link'); f.rel = 'icon'; f.type = 'image/png'; f.href = href; f.setAttribute('data-list', '1'); document.head.appendChild(f);
 }
-var PAGE_NAMES = { talk: 'Talk to Dash', onnow: 'On now', favorites: 'Favorites', home: 'Valu Dash', activity: 'Activity', broadcast: 'Broadcast', media: 'Media', lists: 'Lists', reminders: 'Reminders', routines: 'Routines', cameras: 'Cameras', insights: 'Insights', nearby: 'Nearby', settings: 'Settings' };
+var PAGE_NAMES = { talk: 'Talk to Dash', onnow: 'On now', favorites: 'Favorites', home: 'Valu Dash', activity: 'Activity', broadcast: 'Broadcast', media: 'Media', lists: 'Lists', reminders: 'Reminders', routines: 'Routines', cameras: 'Cameras', insights: 'Insights', health: 'Health', nearby: 'Nearby', settings: 'Settings' };
 function setManifest() {
   if (!S.server) return;
   var sc = S.page === 'lists' && S.shortcut ? S.shortcut : null, nm = sc ? sc.name : S.page === 'space' && spaceById(S.spaceId) ? spaceById(S.spaceId).name : S.page === 'home' && S.room && roomById(S.room) ? roomById(S.room).name : PAGE_NAMES[S.page] || 'Valu Dash';
@@ -17530,12 +17929,11 @@ function photoBanner(fin) {
     : '<span>' + svg('image', 16) + '<b>Making devices photo-real…</b> ' + P.done + ' of ' + P.n + '</span><i style="--p:' + Math.round(P.done / P.n * 100) + '%"></i>';
 }
 // every time Home opens, finish any devices still drawn (at most every 6 hours)
-function photosAutoOnce() { if (S.photosAutoRan || !S.server || !may('manage')) return;
-  // 0.6.6: the app now ships clean product renders for every kind of device — automatic web photos are cleared once
-  // (pictures you uploaded or chose yourself stay), and no longer fetched on their own. "Find photos" in Look & feel still works.
-  // 0.6.11: pictures picked before the new render set (old 'strip', 'bulb'… and drawn looks) switch to the new automatic ones, once
-  if ((lp('photoGen', 0) || 0) < 9) { S.photosAutoRan = true; pref('photoGen', 9); req('POST', 'api/device/pics-reset', { oldOnly: true }).then(function () { S.data.devices.forEach(function (x) { if (x.pic && (!/^([xcrl]\d{3}|n\d\do?)$/.test(x.pic) || (/^x(03[0-9]|04[5-8]|13[2-9])$/.test(x.pic) && x.type === 'light'))) x.pic = null; x.look = null; }); render(); }, function () {}); }
-  if ((lp('photoGen', 0) || 0) < 7) { S.photosAutoRan = true; pref('photoGen', 7); req('POST', 'api/image/reset-auto', { autoOnly: true }).then(function (r) { (r.ids || []).forEach(function (id) { var d = dev(id); if (d) { d.image = null; d.imageMode = null; } }); render(); }, function () {}); }
+function photosAutoOnce() {
+  // 0.7.233: removed. This old one-time clean-up (0.6.6 / 0.6.11) was remembered per screen, not per hub, so every new
+  // screen, browser, app install or person signing in ran it again and wiped the pictures picked for lights (Daniel:
+  // "I change the icons and on reboot or other logins it never stays"). Every hub has long since had its one clean-up.
+  S.photosAutoRan = true;
 }
 /* settings: masonry — each card takes as many 4px rows as it is tall, so cards stack with even 14px gaps */
 var masRO = window.ResizeObserver ? new ResizeObserver(function () { masKick(); }) : null, masSeen = window.WeakSet ? new WeakSet() : null, masKick = function () {};

@@ -96,6 +96,10 @@ class Agent {
   async run(text, ctx, echo, useAi) {
     text = String(text || '').trim().slice(0, 500); if (!text) throw new Error('Say or type something first');
     const done = [];
+    // 0.7.239: "I had two slices of pizza" / "I ate a cookie" / "log a banana" → the person's Health food log
+    if (this.food && /^(hey dash[, ]+|dash[, ]+)?(i (just |also )?(had|ate|drank|have eaten)|i'?m (eating|drinking)|log (a |an |my |some )?|just (had|ate))\b/i.test(text) && !/\b(turn|light|lock|timer|remind)\b/i.test(text)) {
+      try { const say = await this.food(text, ctx); if (say) return { ai: null, say, done: [{ ok: true, what: say }] }; } catch (e) { return { ai: null, say: e.message, done: [{ ok: false, what: e.message }] }; }
+    }
     // 0.7.159: plain device commands ("turn off the basement lights") are done straight away by Valu Dash itself — no
     // waiting for the AI, and never handed to Alexa (which can't reach Govee/WLED lights). The AI is for everything else.
     const parts0 = this.split(text), quick = parts0.map((p) => this.local(p));

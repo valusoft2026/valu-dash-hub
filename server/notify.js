@@ -199,6 +199,11 @@ class Notify extends EventEmitter {
       case 'door': return [x.lock ? 'Unlocked' : 'Door opened', n + (x.lock ? ' was unlocked' : ' opened')];
       case 'calendar': return [x.when + ': ' + n, x.time + (x.where ? ' · ' + x.where : '')];
       case 'reminder': return ['Reminder', n];
+      case 'medicine': return ['Medicine', n];
+      case 'coach': return ['Coach', n];
+      case 'healthwarn': return ['Health', n];
+      case 'healthreport': return ['Your daily health report', n];
+      case 'foodseen': return ['Food seen', n];
     }
     return ['Alert', n];
   }
@@ -224,7 +229,7 @@ class Notify extends EventEmitter {
     subs.forEach((s) => {
       if (onlyUser ? s.user !== onlyUser : (!go(s.user) || this.muted(s.user))) return;
       const payload = JSON.stringify({ title: a.title, body: a.body, tag: a.group + ':' + (a.cam || ''), url, pic, t: a.t });
-      this.wp.sendNotification(s.sub, payload, { TTL: 3600, urgency: /doorbell|person|leftopen|calendar|reminder/.test(a.group) ? 'high' : 'normal' }).catch((e) => {
+      this.wp.sendNotification(s.sub, payload, { TTL: 3600, urgency: /doorbell|person|leftopen|calendar|reminder|medicine|healthwarn/.test(a.group) ? 'high' : 'normal' }).catch((e) => {
         if (e && (e.statusCode === 404 || e.statusCode === 410)) this.save({ subs: (this.cfg.subs || []).filter((x) => x.sub.endpoint !== s.sub.endpoint) });
         else console.log('[notify] web push', e && (e.statusCode || e.message));
       });

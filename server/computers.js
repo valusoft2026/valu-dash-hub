@@ -3,7 +3,7 @@
 // Each computer shows up as a switch (Home screen, sequences, Alexa / Siri / Google through Matter):
 // on = wake it, off = sleep or shut down. Whether it's on is checked by knocking on a few of its ports.
 const dgram = require('dgram');
-const HELPER_V = 7;   // bump when the helper scripts change: helpers older than this update themselves
+const HELPER_V = 8;   // bump when the helper scripts change: helpers older than this update themselves
 const net = require('net');
 const fs = require('fs');
 const path = require('path');
@@ -172,6 +172,7 @@ class Computers {
     if (stw && stw.wantScreen) { const fresh = Date.now() - stw.wantScreen < 180e3; stw.wantScreen = 0; if (fresh && a.q.indexOf('wake') < 0) a.q.push('wake'); }
     if (a.res) { const r = a.res; a.res = null; clearTimeout(a.t); r(''); }
     if (a.q.length) return Promise.resolve(a.q.shift());
+    if (a.dark) return Promise.resolve('');   // 0.7.235: never hold a sleeping Mac's check-in open — the late answer would wake it
     return new Promise((res) => { a.res = res; a.t = setTimeout(() => { if (a.res === res) { a.res = null; res(''); } }, 25e3); });
   }
   // "That helper is this computer": give the computer the helper's key
@@ -236,6 +237,9 @@ while true; do
   # asleep Macs wake for a few seconds now and then with the screen off ("dark wake", Power Nap / network upkeep);
   # tell the hub, so those check-ins don't count as "awake"
   FULL=1; S=$(pmset -g systemstate 2>/dev/null); case "$S" in *Capabilities*) case "$S" in *Graphics*) FULL=1 ;; *) FULL=0 ;; esac ;; esac
+  # v8: asleep (dark wake) → say nothing. An open check-in answered by the hub 25 s later is network traffic that woke the
+  # Mac again, so it kept waking itself all night. Silence tells the hub it's asleep; Wake-on-LAN still wakes it.
+  [ "$FULL" = 0 ] && { sleep 20; continue; }
   C=$(curl -fsS -m 40 "$HUB/api/agent/poll?t=$T&os=mac&v=${HELPER_V}&name=$NAME&full=$FULL" 2>/dev/null) || { sleep 8; continue; }
   case "$C" in
     update) curl -fsSL "$HUB/api/agent/install.sh?t=$T&hub=$HUB" -o /tmp/vd-helper-update.sh && VD_UPDATE=1 /bin/bash /tmp/vd-helper-update.sh; exit 0 ;;
@@ -306,6 +310,17 @@ echo "Valu Dash helper is running and connected. It starts by itself when you lo
     });
   }
   async poll(c) {
+    // 0.7.235: a computer with the helper is never knocked on. Knocking on its file-sharing / screen-sharing / SSH /
+    // AirPlay ports every 20 seconds woke a sleeping Mac each time (Wake for network access + the Bonjour sleep proxy),
+    // over and over all night ("DarkWake"), and left it sluggish when someone sat down. The helper's own check-ins say
+    // whether it's awake. Computers without the helper are knocked once a minute, not every 20 seconds.
+    const k0 = 'pc:' + c.id;
+    if (c.helped) {
+      const on = !!this.agentOn(c) && !((this.agents || {})[c.id] || {}).dark, was0 = this.state[k0] && this.state[k0].on;
+      if (Date.now() - this.bootAt < 60e3 && !this.agentOn(c)) return was0;   // give helpers a minute to check in after the hub starts
+      this.state[k0] = Object.assign({}, this.state[k0], { on, t: Date.now() }); if (was0 !== on) this.onChange(); return on;
+    }
+    if (this.state[k0] && this.state[k0].t && Date.now() - this.state[k0].t < 55e3 && !this.state[k0].waking) return this.state[k0].on;
     const r = await Promise.all(PORTS.map((p) => this.knock(c.host, p)));
     const k = 'pc:' + c.id, was = this.state[k] && this.state[k].on, ag = (this.agents || {})[c.id];
     let on = r.some(Boolean);

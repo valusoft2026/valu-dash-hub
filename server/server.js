@@ -125,6 +125,7 @@ const agent = new Agent({ looks: () => store.config.looks || [], insights, devic
     if (!l) throw new Error('No lists yet'); await alexa.addListItem(l.id, text); setTimeout(() => listSync.syncAll().catch(() => {}), 1500); return l.name; },
   alexa: (echo, text) => { if (echo) return alexa.command(echo, text); const v = alexa.voiceEcho(); if (!v) throw new Error('No Echo to send that to'); return alexa.call('sendSequenceCommand', v.serial, 'textCommand', text); } });
 const { Research } = require('./research');
+const { Health } = require('./health');
 agent.research = new Research({ llm: { url: () => insights.llmUrl(), model: () => agent.aiModel() }, place: () => loc().name });
 setTimeout(function warmAi() { insights.goodModel().then((m) => m && console.log('[ai] using model ' + m), () => {}); setTimeout(warmAi, 50 * 60e3).unref(); }, 20e3).unref();
 const voice = new Voice({ store, agent, devices: () => shown().visible, weather: () => routes['GET /api/weather'](), llm: { url: () => insights.llmUrl(), model: () => agent.aiModel(), bad: (m) => insights.markBad(m) } });
@@ -186,6 +187,10 @@ const notify = new Notify({ store, devices: () => shown().visible.concat(shown()
 ai.on('event', (e) => notify.onCamera(e));
 notify.events = () => calendars.view(2).events;
 notify.reminders = () => (alexa.status.mode === 'live' ? alexa.reminders() : Promise.resolve([]));
+const health = new Health({ store, llm: { url: () => insights.llmUrl(), model: () => agent.aiModel() }, notify, announce: (text, ids) => alexa.announce(text, expandGroups(ids)),
+  snapshot: (id) => cams.snapshot(id), dataDir: DATA, camName: (id) => { const c = cams.all().find((x) => x.id === id); return c ? c.name : id; }, email: () => '' });
+ai.on('event', (e) => { health.onCamEvent(e).catch(() => {}); });
+agent.food = async (text, ctx) => { const u = (ctx && ctx.sess && ctx.sess.user) || (ctx && ctx.user && ctx.user.username); if (!u) return null; const add = await health.addFood(u, { text }, 'voice'); const c = Math.round(add.reduce((a, x) => a + (x.total.carbs || 0), 0)), k = Math.round(add.reduce((a, x) => a + (x.total.kcal || 0), 0)); return 'Logged ' + add.map((x) => (x.qty !== 1 ? x.qty + ' ' : '') + x.name).join(', ') + (k ? ': about ' + k + ' calories and ' + c + ' grams of carbs.' : '.'); };
 notify.on('alert', (a) => { const line = 'event: alert\ndata: ' + JSON.stringify(a) + '\n\n'; clients.forEach((c) => { if (!c.vdUser || ((!a.who.length || a.who.includes(c.vdUser)) && (!a.cam || notify.canSee(c.vdUser, a.cam)))) try { c.write(line); } catch (e) { /* gone */ } }); });
 ring.on('event', (e) => { if (e && e.kind === 'ding') seqs.onCamera({ cam: e.cam, group: 'doorbell' }); });
 // Live state from Govee lights on the Wi-Fi overrides Amazon's slower view of them.
@@ -679,6 +684,7 @@ const NEED = {
   'POST /api/recordings/days': 'playback', 'POST /api/recordings/list': 'playback', 'POST /api/recordings/protected': 'playback', 'POST /api/recordings/protect': 'export', 'POST /api/recordings/unprotect': 'export', 'POST /api/recordings/reindex': 'admin', 'GET /api/recordings/play': 'playback',
   'POST /api/recordings/export': 'export', 'POST /api/recordings/exportset': 'export', 'GET /api/recordings/setzip': 'export', 'POST /api/recordings/offset': 'playback', 'POST /api/recordings/probe': 'playback', 'POST /api/recordings/prepare': 'playback', 'GET /api/recordings/download': 'export', 'POST /api/clips/start': 'export', 'POST /api/clips/stop': 'export',
   'POST /api/recordings/delete': 'deleteFootage', 'POST /api/recordings/wipe': 'deleteFootage', 'POST /api/search': 'playback', 'POST /api/smartsearch': 'playback', 'GET /api/clip': 'playback', 'POST /api/clip/install': 'admin', 'POST /api/clip/reindex': 'admin', 'POST /api/recordings/paths': 'playback', 'POST /api/report': 'playback', 'POST /api/recordings/calendar': 'playback', 'POST /api/recordings/day': 'playback', 'GET /api/events/pic': 'playback', 'GET /api/webcam/img': 'live', 'POST /api/ai': 'admin', 'GET /api/homekit': 'admin', 'POST /api/lists/add': 'control', 'POST /api/lists/default': 'manage', 'POST /api/reminders/add': 'control', 'POST /api/reminders/remove': 'control', 'POST /api/lists/set': 'control', 'POST /api/lists/remove': 'control', 'POST /api/lists/suggest-hide': 'control', 'POST /api/geo/suggest': 'admin', 'GET /api/debug/alexa': 'admin', 'POST /api/homekit': 'admin', 'POST /api/homekit/camera': 'admin', 'POST /api/homekit/reset': 'admin', 'POST /api/restore': 'admin',
+  'GET /api/health': 'control', 'POST /api/health/profile': 'control', 'POST /api/health/plan': 'control', 'POST /api/health/log': 'control', 'POST /api/health/weight': 'control', 'GET /api/health/video': 'control', 'POST /api/health/med': 'control', 'POST /api/health/take': 'control', 'POST /api/health/apple': 'control', 'GET /api/health/coach': 'control', 'POST /api/health/food': 'control', 'POST /api/health/food/edit': 'control', 'GET /api/health/day': 'control', 'POST /api/health/food/lookup': 'control', 'POST /api/health/claim': 'control', 'POST /api/health/report': 'control', 'GET /api/health/mail': 'admin', 'POST /api/health/mail': 'admin', 'GET /api/health/vision': 'control', 'POST /api/health/vision': 'admin',
   'POST /api/layout': 'manage', 'POST /api/rooms/rename': 'manage', 'POST /api/rooms/order': 'manage', 'POST /api/rooms/add': 'manage', 'POST /api/device/hide': 'manage', 'POST /api/device/same': 'manage', 'POST /api/device/pics-reset': 'manage', 'POST /api/device/look': 'control', 'POST /api/tv/status': 'control', 'POST /api/music': 'control', 'POST /api/beta/speaker-group': 'admin', 'GET /api/media': 'control', 'GET /api/media/amazon-playlists': 'control', 'POST /api/media/cmd': 'control', 'POST /api/tv/key': 'control', 'POST /api/tv/sleep': 'control', 'POST /api/tv/app': 'control', 'POST /api/tv/type': 'control', 'POST /api/tv/connect': 'manage', 'POST /api/tv/forget': 'manage', 'POST /api/fetch-image': 'control', 'POST /api/photosearch': 'control', 'POST /api/image/reset-auto': 'manage', 'GET /api/wled': 'manage', 'POST /api/wled/add': 'manage', 'POST /api/wled/plug': 'manage', 'POST /api/wled/scan': 'manage', 'POST /api/wled/remove': 'manage', 'POST /api/wled/details': 'control', 'POST /api/calendars/add': 'control', 'POST /api/homeicon': 'control', 'POST /api/calendars/remove': 'control', 'POST /api/calendars/update': 'control', 'POST /api/calendars/refresh': 'control', 'GET /api/gcal': 'manage', 'GET /api/st': 'manage', 'POST /api/st/client': 'admin', 'POST /api/st/auth': 'admin', 'POST /api/st/token': 'admin', 'POST /api/st/easy': 'admin', 'POST /api/st/refresh': 'manage', 'POST /api/st/disconnect': 'admin', 'GET /api/looks': 'control', 'GET /api/spotify': 'control', 'POST /api/spotify/client': 'admin', 'POST /api/spotify/auth': 'control', 'POST /api/spotify/finish': 'control', 'POST /api/spotify/signout': 'control', 'GET /api/spotify/playlists': 'control', 'GET /api/spotify/now': 'control', 'POST /api/spotify/tracks': 'control', 'POST /api/spotify/cmd': 'control', 'POST /api/spotify/play': 'control', 'POST /api/spotify/share': 'admin', 'GET /api/me/music': 'control', 'POST /api/me/music': 'control', 'POST /api/looks/save': 'control', 'POST /api/looks/remove': 'control', 'POST /api/gcal/client': 'admin', 'POST /api/gcal/auth': 'admin', 'POST /api/gcal/finish': 'admin', 'POST /api/gcal/pick': 'manage', 'POST /api/gcal/disconnect': 'admin', 'POST /api/gcal/event': 'control', 'POST /api/cameras/add': 'manage', 'POST /api/cameras/addmany': 'manage', 'POST /api/cameras/wyze/signin': 'manage', 'POST /api/cameras/wyze/list': 'manage', 'POST /api/cameras/wyze/signout': 'manage', 'POST /api/cameras/tuya/list': 'manage', 'GET /api/cameras/find': 'manage', 'POST /api/cameras/onvif': 'manage', 'GET /api/govee': 'manage', 'GET /api/govee/account': 'manage', 'GET /api/brands': 'manage', 'POST /api/brands/link': 'admin', 'POST /api/brands/unlink': 'admin', 'POST /api/brands/sync': 'manage', 'POST /api/brands/alone': 'manage', 'POST /api/lifx/effect': 'control', 'GET /api/lifx/scenes': 'control', 'POST /api/lifx/scene': 'control', 'POST /api/govee/account': 'admin', 'POST /api/govee/account/sync': 'manage', 'POST /api/govee/scenes': 'control', 'POST /api/device/refresh': 'control', 'POST /api/device/trace': 'manage', 'POST /api/climate': 'control', 'POST /api/govee/scene': 'control', 'POST /api/govee/map': 'manage', 'POST /api/govee/blink': 'manage', 'POST /api/cameras/ringfast': 'admin', 'POST /api/cameras/ringfast/off': 'admin', 'POST /api/cameras/remove': 'manage', 'POST /api/cameras/restore': 'manage',
   'POST /api/cameras/settings': 'manage', 'POST /api/cameras/conn': 'manage', 'POST /api/cameras/setconn': 'manage', 'POST /api/cameras/rename': 'manage', 'GET /api/cameras/archive': 'playback', 'POST /api/cameras/archive': 'deleteFootage', 'GET /api/setup/suggest': 'manage', 'POST /api/places/contacts': 'manage', 'POST /api/webcams': 'manage',
   'POST /api/connect': 'admin', 'POST /api/disconnect': 'admin', 'POST /api/ring/signin': 'admin', 'POST /api/ring/verify': 'admin', 'POST /api/ring/signout': 'admin', 'POST /api/ring/pick': 'admin', 'GET /api/ring/accounts': 'admin',
@@ -709,7 +715,9 @@ async function spotifyVolume(ctx, id, vol) {
 }
 
 const routes = {
-  'GET /api/health': async () => ({ ok: true, app: 'valu-dash', version: require('../package.json').version, home: store.config.homeName || 'My Home' }),
+  // Two uses, one address: without a sign-in it only says "a Valu Dash hub is here" (Docker's health check, the Windows and Android
+  // apps, voice speakers and other homes ask this); signed in, the person's own Health page comes with it.
+  'GET /api/health': async (b, ctx) => Object.assign(ctx.sess ? await health.view(ctx.sess.user) : {}, { ok: true, app: 'valu-dash', version: require('../package.json').version, home: store.config.homeName || 'My Home' }),
   'GET /api/setup/status': async (b, ctx) => ({
     needsAccount: !users().length, setupDone: !!store.config.setupDone, authed: !!ctx.sess,
     user: ctx.sess ? ctx.sess.user : null, internet: !!store.config.internet, loginPort: LOGIN_PORT
@@ -1590,6 +1598,25 @@ const routes = {
   'GET /api/spotify/playlists': async (b, ctx) => ({ playlists: await spotify.playlists(ctx.sess.user) }),
   // each person's own saved music (favourites), so family members don't see each other's
   // each person's own favourites, plus what they last played and where — the same on every device they sign in on
+  'POST /api/health/profile': async (b, ctx) => ({ profile: health.setProfile(ctx.sess.user, b) }),
+  'POST /api/health/plan': async (b, ctx) => ({ plan: await health.makePlan(ctx.sess.user, b.ai) }),
+  'POST /api/health/log': async (b, ctx) => ({ log: health.log(ctx.sess.user, b) }),
+  'POST /api/health/weight': async (b, ctx) => ({ weights: health.addWeight(ctx.sess.user, b.lb) }),
+  'GET /api/health/video': async (b, ctx) => health.video(new URL(ctx.req.url, 'http://x').searchParams.get('q')),
+  'POST /api/health/med': async (b, ctx) => ({ med: health.setMed(ctx.sess.user, b) }),
+  'POST /api/health/take': async (b, ctx) => ({ taken: health.take(ctx.sess.user, b) }),
+  'POST /api/health/apple': async (b, ctx) => health.apple(ctx.sess.user, b),
+  'GET /api/health/coach': async (b, ctx) => ({ say: health.coachLine(ctx.sess.user) }),
+  'POST /api/health/food': async (b, ctx) => ({ added: await health.addFood(ctx.sess.user, b, b.barcode ? 'barcode' : 'typed') }),
+  'GET /api/health/day': async (b, ctx) => health.dayView(ctx.sess.user, new URL(ctx.req.url, 'http://x').searchParams.get('d')),
+  'POST /api/health/food/edit': async (b, ctx) => ({ list: health.editFood(ctx.sess.user, b) }),
+  'POST /api/health/food/lookup': async (b) => (b.barcode ? { items: [await health.food.barcode(b.barcode)] } : { items: await health.food.parse(String(b.text || '')) }),
+  'POST /api/health/claim': async (b, ctx) => health.claim(ctx.sess.user, b),
+  'POST /api/health/report': async (b, ctx) => health.sendReport(ctx.sess.user, b.d, b.mail ? 'mail' : 'now'),
+  'GET /api/health/mail': async () => health.mailInfo(),
+  'POST /api/health/mail': async (b, ctx) => { const r = health.setMail(b); if (b.test) await require('./mail').send(store.config.mail, { to: String(b.test), subject: 'Valu Dash test email', text: 'Email from your Valu Dash hub works.' }); return r; },
+  'GET /api/health/vision': async () => health.visionCheck(),
+  'POST /api/health/vision': async (b) => { if (b.model) store.saveConfig({ healthCfg: Object.assign({}, store.config.healthCfg || {}, { visionModel: String(b.model).replace(/[^\w.:\/-]/g, '').slice(0, 60) }) }); return b.install ? health.visionInstall() : health.visionCheck(); },
   'GET /api/me/music': async (b, ctx) => { const st = ((store.config.musicState || {})[ctx.sess.user]) || {}; return { favs: ((store.config.musicFavs || {})[ctx.sess.user]) || [], last: st.last || null, targets: st.targets || null, prov: st.prov || null }; },
   'POST /api/me/music': async (b, ctx) => {
     const u = ctx.sess.user, out = {};
@@ -1966,6 +1993,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (sess && isHome(ip)) cams.setHost(hostOf(req));
+  if (key === 'GET /api/health/pic' && sess) {
+    const id = String(url.searchParams.get('id') || '');
+    if (!health.canSeePic(sess.user, id)) return send(res, 404, { error: 'Not found' });
+    return fs.readFile(path.join(DATA, 'health-pics', id + '.jpg'), (err, buf) => { if (err) return send(res, 404, { error: 'Gone' }); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600' }); res.end(buf); });
+  }
   if (key === 'GET /api/events/pic') {
     try { return ai.pic(String(url.searchParams.get('id') || ''), res); } catch (e) { return send(res, 404, { error: e.message }); }
   }
@@ -2221,7 +2253,7 @@ function start() {
   });
 }
 
-module.exports = { start, alexa, ring, cams, ai, smartthings };
+module.exports = { start, alexa, ring, cams, ai, smartthings, health };
 // 0.7.174: one unexpected error anywhere used to end the whole hub (Docker restarted it — 15 times in 28 minutes on Dec 9,
 // each restart dropping every camera). Log it and keep running. The usual one is Node's own fetch failing an internal
 // check when a device closes a connection ("assert(!this.paused)"); nothing of ours is left half-done by it.
