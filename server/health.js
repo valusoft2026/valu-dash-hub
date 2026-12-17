@@ -294,7 +294,8 @@ class Health {
     Object.keys(t).forEach((k) => { t[k] = Math.round(t[k]); }); return t;
   }
   async addFood(u, b, by) {
-    const m = this.mine(u); if (!m.profile) throw new Error('Fill in your stats on the Health page first');
+    if (!this.mine(u).profile) this.setProfile(u, {});   // logging food doesn't need stats first
+    const m = this.mine(u);
     let items;
     if (b.barcode) { const it = await this.food.barcode(b.barcode), q = num(b.qty, 0.1, 50) || 1; items = [{ qty: q, name: it.name, brand: it.brand, serving: it.serving, total: Object.fromEntries(Object.entries(it.per).map(([k, v]) => [k, v == null ? null : Math.round(v * q * 10) / 10])), src: 'off', code: it.code }]; }
     else if (b.item) items = [b.item];
