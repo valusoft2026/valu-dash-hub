@@ -1,7 +1,7 @@
 {
   "name": "valu-dash",
   "productName": "Valu Dash",
-  "version": "0.7.241",
+  "version": "0.7.242",
   "hubBase": 1,
   "description": "Valu Dash \u2014 home hub (Docker) for Alexa devices, Fire TVs, routines, broadcasts and cameras, plus Mac/Windows apps that connect to it.",
   "main": "electron/main.js",
