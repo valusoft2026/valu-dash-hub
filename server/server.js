@@ -142,7 +142,7 @@ const computers = new Computers(store, DATA, () => schedulePush && schedulePush(
 computers.pressDev = (id) => routes['POST /api/device']({ id, patch: { on: true } }, { sess: null });   // SwitchBot Bot in press mode
 // Sequences — "when / only if / do" automations (see server/sequences.js)
 const Sequences = require('./sequences');
-const seqs = new Sequences({ store, rooms: () => store.layout.rooms || [], devices: () => shown().visible.concat(shown().hidden), routines: () => (alexa.status.mode === 'live' ? alexa.routineList() : []),
+const seqs = new Sequences({ store, dataDir: DATA, rooms: () => store.layout.rooms || [], devices: () => shown().visible.concat(shown().hidden), routines: () => (alexa.status.mode === 'live' ? alexa.routineList() : []),
   control: (id, patch) => routes['POST /api/device']({ id, patch }, { sess: null }), routine: (id) => alexa.runRoutine(String(id)),
   scene: async (id, sc) => {   // a device's own scene: Govee scene, WLED preset/effect, LIFX effect, or a saved look
     if (sc.k === 'govee') {
@@ -190,6 +190,7 @@ notify.reminders = () => (alexa.status.mode === 'live' ? alexa.reminders() : Pro
 const health = new Health({ store, llm: { url: () => insights.llmUrl(), model: () => agent.aiModel() }, notify, announce: (text, ids) => alexa.announce(text, expandGroups(ids)),
   snapshot: (id) => cams.snapshot(id), dataDir: DATA, camName: (id) => { const c = cams.all().find((x) => x.id === id); return c ? c.name : id; }, email: () => '' });
 ai.on('event', (e) => { health.onCamEvent(e).catch(() => {}); });
+seqs.notifyLate = (text) => notify.send(null, 'seqlate', { name: text, open: 'sequences', t: Date.now() });   // 0.7.243
 { const mem = { config: {}, saveConfig(p) { Object.assign(this.config, p); } };   // the demo house's own Health, in memory only
   demohub.health = new Health({ store: mem, llm: { url: () => insights.llmUrl(), model: () => agent.aiModel() }, notify: null, announce: null, snapshot: null, dataDir: require('os').tmpdir(), camName: () => 'Kitchen' }); }
 agent.food = async (text, ctx) => { const u = (ctx && ctx.sess && ctx.sess.user) || (ctx && ctx.user && ctx.user.username); if (!u) return null; const add = await health.addFood(u, { text }, 'voice'); const c = Math.round(add.reduce((a, x) => a + (x.total.carbs || 0), 0)), k = Math.round(add.reduce((a, x) => a + (x.total.kcal || 0), 0)); return 'Logged ' + add.map((x) => (x.qty !== 1 ? x.qty + ' ' : '') + x.name).join(', ') + (k ? ': about ' + k + ' calories and ' + c + ' grams of carbs.' : '.'); };

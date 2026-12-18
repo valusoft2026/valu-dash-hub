@@ -4,7 +4,7 @@
 // (inside, outside, both or either), a device changing, a camera seeing someone, every N minutes.
 // Steps: control devices, set the heat, run one or more Alexa routines, tell Alexa something, announce, wait,
 // open/close the garage, notify your phone, run another sequence.
-const crypto = require('crypto');
+const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const EventEmitter = require('events');
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -65,6 +65,7 @@ class Sequences extends EventEmitter {
       asSwitch: !!q.asSwitch,   // also shows as a switch in a room, with its devices' pictures
       room: q.room ? String(q.room).slice(0, 40) : '',
       cooldown: Math.max(0, Math.min(1440, num(q.cooldown, 10))),
+      late: Math.max(0, Math.min(720, num(q.late, 180))),   // 0.7.243: if the hub was off at its start time, still start it up to this many minutes late (0 = never)
       sFrom: md(q.sFrom), sTo: md(q.sTo),   // seasonal: only runs by itself between these dates (MM-DD), every year
       match: q.match === 'any' ? 'any' : 'all',
       triggers: (Array.isArray(q.triggers) ? q.triggers : []).filter((t) => t && T.includes(t.t)).slice(0, 12).map((t) => {
@@ -124,6 +125,7 @@ class Sequences extends EventEmitter {
   async tick() {
     const now = new Date(), due = this.dueMinutes(now), newMinute = due.length > 0;
     const at = (hhmm, days) => due.some((m) => hm(m) === hhmm && (!days || !days.length || days.includes(m.getDay())));
+    const when = (hhmm, days) => { for (let i = due.length - 1; i >= 0; i--) { const m = due[i]; if (hm(m) === hhmm && (!days || !days.length || days.includes(m.getDay()))) return m; } return null; };   // the latest matching minute
     // a run that never finished (a device that stopped answering) must not block every later start
     this.running.forEach((t0, rid) => { const rs = this.list().find((x) => x.id === rid), waitMin = rs ? rs.actions.reduce((a, x) => a + (x.a === 'wait' ? +x.min || 0 : 0), 0) : 0; if (Date.now() - t0 > (waitMin + 5) * 60e3) { this.running.delete(rid); console.log('[seq] cleared a stuck run of', rs ? rs.name : rid); } });
     // turn off by itself (0.7.114): every run of a sequence with "turn off at / after" sets a timer that is saved with the
@@ -146,11 +148,11 @@ class Sequences extends EventEmitter {
       let fire = null;
       for (let i = 0; i < s.triggers.length && !fire; i++) {
         const t = s.triggers[i], key = s.id + ':' + i + ':' + JSON.stringify(t);
-        if (t.t === 'time' && newMinute) { if (at(t.at, t.days) && !(s.lastRun && Date.now() - s.lastRun < 90e3)) fire = 'at ' + t.at; }
+        if (t.t === 'time' && newMinute) { const w = when(t.at, t.days); if (w && !(s.lastRun && s.lastRun >= w.getTime() - 60e3)) fire = this.lateOk(s, w, 'at ' + t.at); }
         else if (t.t === 'sun' && newMinute) {
           if (!W) { try { W = await this.weather(); } catch (e) { W = {}; } }
           const iso = W && W.daily && W.daily[t.which] && W.daily[t.which][0];
-          if (iso) { const sa = new Date(new Date(iso).getTime() + t.offset * 60e3); if (at(hm(sa), t.days) && !(s.lastRun && Date.now() - s.lastRun < 90e3)) fire = t.which; }
+          if (iso) { const sa = new Date(new Date(iso).getTime() + t.offset * 60e3), w = when(hm(sa), t.days); if (w && !(s.lastRun && s.lastRun >= w.getTime() - 60e3)) fire = this.lateOk(s, w, t.which); }
         } else if (t.t === 'every' && newMinute) { if (!s.lastRun || Date.now() - s.lastRun >= t.minutes * 60e3 - 30e3) fire = 'every ' + t.minutes + ' min'; }
         else if (t.t === 'lefton') {
           const hit = ALL.filter((d) => d.on && (t.id ? d.id === t.id : (!t.room || d.room === t.room) && (t.what === 'all' ? ['light', 'plug', 'fan', 'switch'].includes(d.type) : t.what === 'plugs' ? d.type === 'plug' : d.type === 'light'))
@@ -163,15 +165,36 @@ class Sequences extends EventEmitter {
           if (v && was === false) fire = t.t === 'temp' ? 'temperature' : 'device changed';
         }
       }
-      if (fire) this.start(s.id, fire, T).catch(() => {});
+      if (fire && fire !== 'skip') this.start(s.id, fire, T).catch(() => {});
     }
   }
+  /** A start whose minute was more than 2 minutes ago (the hub was off or restarting): run it late if the sequence allows
+   *  it and it's not too late; never open a garage door by itself late — ask on the phone instead. */
+  lateOk(s, w, why) {
+    const late = Math.round((Date.now() - w.getTime()) / 60e3); if (late <= 2) return why;
+    const at = w.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    if (!s.late || late > s.late) { this.logSkip(s, why, 'the hub was off at ' + at + ' (' + late + ' min ago' + (s.late ? ', more than the ' + s.late + ' min allowed' : ', running late is off for this one') + ')'); this.tellLate(s.name + ' didn’t run at ' + at + ' — the hub was off.'); return 'skip'; }
+    if (this.opensSomething(s)) { this.logSkip(s, why, 'the hub was off at ' + at + ' and it opens a garage door — not done late without you'); this.tellLate(s.name + ' was due at ' + at + ' but the hub was off. It opens a garage door, so it wasn’t run late — run it yourself if you still want it.'); return 'skip'; }
+    this.tellLate(s.name + ' was due at ' + at + ' — the hub was off, so it started now, ' + late + ' min late.');
+    return why + ' (late: the hub was off at ' + at + ')';
+  }
+  opensSomething(s, seen) {
+    seen = seen || {}; if (seen[s.id]) return false; seen[s.id] = 1;
+    return s.actions.some((a) => (a.a === 'garage' && a.open) || (a.a === 'sequence' && (() => { const o = this.list().find((x) => x.id === a.id); return o && this.opensSomething(o, seen); })()));
+  }
+  tellLate(text) { console.log('[seq]', text); try { if (this.notifyLate) this.notifyLate(text); } catch (e) { /* no push */ } }
   /** Every minute reached since the last check (catches up if a check ran late or the hub was busy), each only once. */
   dueMinutes(now) {
-    const cur = Math.floor(now.getTime() / 60e3), last = this.lastMin; this.lastMin = cur;
-    if (last == null) return [new Date(cur * 60e3)];
+    const cur = Math.floor(now.getTime() / 60e3); let last = this.lastMin; this.lastMin = cur;
+    let back = 15;
+    if (last == null) {   // just started: catch up from the last minute checked before the hub stopped (0.7.243), up to 12 h
+      const f = this.dataDir && path.join(this.dataDir, 'seq-clock.json');
+      try { const c = JSON.parse(fs.readFileSync(f, 'utf8')).min; if (c && c < cur && cur - c <= 720) { last = c; back = 720; } } catch (e) { /* first start */ }
+      if (last == null) last = cur - 1;
+    }
     if (cur <= last) return [];
-    const out = []; for (let m = Math.max(last + 1, cur - 15); m <= cur; m++) out.push(new Date(m * 60e3)); return out;
+    if (this.dataDir) try { fs.writeFileSync(path.join(this.dataDir, 'seq-clock.json'), JSON.stringify({ min: cur })); } catch (e) { /* read-only */ }
+    const out = []; for (let m = Math.max(last + 1, cur - back); m <= cur; m++) out.push(new Date(m * 60e3)); return out;
   }
   logSkip(s, why, res) {
     const lg = (this.store.config.seqLog || []).concat([{ t: Date.now(), id: s.id, name: s.name, why, res: 'Skipped — ' + res }]).slice(-200);

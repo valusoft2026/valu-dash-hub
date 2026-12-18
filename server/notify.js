@@ -204,6 +204,7 @@ class Notify extends EventEmitter {
       case 'healthwarn': return ['Health', n];
       case 'healthreport': return ['Your daily health report', n];
       case 'foodseen': return ['Food seen', n];
+      case 'seqlate': return ['Sequence', n];
     }
     return ['Alert', n];
   }

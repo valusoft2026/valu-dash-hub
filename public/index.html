@@ -11090,7 +11090,7 @@ function sqSummary(q) {
 }
 function sqInSeason(q) { if (!q.sFrom || !q.sTo) return true; var d = new Date(), n = String(d.getMonth() + 101).slice(1) + '-' + String(d.getDate() + 100).slice(1); return q.sFrom <= q.sTo ? n >= q.sFrom && n <= q.sTo : n >= q.sFrom || n <= q.sTo; }
 function sqMD(v) { var m = String(v).split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[0] - 1] + ' ' + (+m[1]); }
-function sqBlank() { return { name: 'New sequence', on: true, cooldown: 10, match: 'all', triggers: [{ t: 'manual' }], conditions: [], actions: [], undo: 'reverse', offActions: [] }; }
+function sqBlank() { return { name: 'New sequence', on: true, cooldown: 10, late: 180, match: 'all', triggers: [{ t: 'manual' }], conditions: [], actions: [], undo: 'reverse', offActions: [] }; }
 function pageSequences() {
   if (!S.sq) sqLoad(); clearTimeout(S.sqPoll); S.sqPoll = setTimeout(function () { if (S.page === 'sequences' && !S.sqEdit) sqLoad(true); }, 10000);
   if (S.sqEdit) return sqEditor();
@@ -11244,6 +11244,7 @@ function sqEditor() {
   h += '<h3 class="sqh">' + svg('cal', 16) + ' Seasonal</h3><p class="note">Only run by itself between these dates, every year (Christmas lights, summer fans). The rest of the year it is filed under “Paused or out of season”. Leave empty to run all year.</p>' +
     '<div class="sqseason"><label class="field"><span>From</span>' + sqInp('sFrom', q.sFrom ? yr + '-' + q.sFrom : '', 'date') + '</label><label class="field"><span>Until</span>' + sqInp('sTo', q.sTo ? yr + '-' + q.sTo : '', 'date') + '</label>' + (q.sFrom || q.sTo ? '<button class="btn sm" data-act="sq-allyear">All year</button>' : '') + '</div>';
   h += '<label class="field sqcool"><span>Don’t run again for (minutes)</span>' + sqInp('cooldown', q.cooldown, 'number', ' min="0"') + '</label>';
+  if ((q.triggers || []).some(function (t) { return t.t === 'time' || t.t === 'sun'; })) h += '<label class="field sqcool"><span>If the hub was off at its start time, still start it up to (minutes) late — 0 = skip it</span>' + sqInp('late', q.late == null ? 180 : q.late, 'number', ' min="0" max="720"') + '</label><p class="note">You get a notification either way. A sequence that opens a garage door is never started late by itself.</p>';
   h += '<h3 class="sqh">' + svg('home', 16) + ' Show it in a room</h3><div class="sqswitch"><button class="sw" role="switch" aria-checked="' + !!q.asSwitch + '" data-act="sq-asswitch" aria-label="Show as a switch in a room"><i></i></button><span>As a switch with its devices’ pictures — tap it like any light</span></div>' +
     (q.asSwitch ? '<label class="field"><span>Room</span><select class="inp" data-sqroom="1"><option value="">No room</option>' + (S.data.rooms || []).map(function (r) { return '<option value="' + esc(r.id) + '"' + (q.room === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + NEWROOM_OPT + '</select></label>' : '');
   h += '<p class="sqsum">' + sqSummary(q) + '</p><div class="gbtns"><button class="btn pri" data-act="sq-save">Save</button><button class="btn" data-act="sq-cancel">Cancel</button>' + (q.id ? '<button class="btn danger" data-act="sq-remove">Delete</button>' : '') + '</div></section>';
@@ -13669,6 +13670,7 @@ function evOpen(et, ec, g) {
 }
 function openAlert(a, how) {
   how = how || a.open; var d = a.cam && dev(a.cam);
+  if (a.group === 'seqlate') { closeDrawer(); S.page = 'sequences'; render(); return; }
   if (/^(medicine|coach|healthwarn|healthreport|foodseen)$/.test(a.group)) { closeDrawer(); S.page = 'health'; render(); return; }
   if (a.group === 'calendar' || a.group === 'reminder') { closeDrawer(); S.page = a.group === 'reminder' ? 'reminders' : 'calendar'; render(); return; }
   if (!d) { S.page = 'alerts'; render(); return; }
