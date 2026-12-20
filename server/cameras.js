@@ -10,6 +10,7 @@ const EventEmitter = require('events');
 const G2R_BIN = process.env.G2R_BIN || '/usr/local/bin/go2rtc';
 const G2R_API_PORT = +process.env.G2R_API_PORT || 47830, G2R_RTSP_PORT = +process.env.G2R_RTSP_PORT || 47831;
 const G2R_API = 'http://127.0.0.1:' + G2R_API_PORT;
+const REPLAY_SLOTS = ['replay_1', 'replay_2', 'replay_3', 'replay_4', 'replay_5', 'replay_6'];   // 0.7.246: streams the hub sends instant replays into
 const RTSP = 'rtsp://127.0.0.1:' + (+process.env.G2R_RTSP_PORT || 47831) + '/';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const RecIndex = require('./recindex');
@@ -105,6 +106,7 @@ class CameraService extends EventEmitter {
     this.recLog('*', 'hub', 'Hub started' + (this.recLogLast ? '' : ''));
     setInterval(() => this.recWatch(), 30e3);
     this.driveProbe(); setInterval(() => this.driveProbe(), 15e3);
+    setTimeout(() => { const r = this.recDir(); if (r) fs.promises.rm(path.join(r, '.deleting'), { recursive: true, force: true }).catch(() => {}); }, 90e3);   // 0.7.244: finish deleting footage a restart interrupted
     setInterval(() => this.talkScan(), 60e3); setTimeout(() => this.talkScan(), 20e3);
     setInterval(() => this.recLogTrim(), 24 * 3600e3);
   }
@@ -226,6 +228,7 @@ class CameraService extends EventEmitter {
     // viewer needs it (video untouched, recordings keep the original AAC).
     const op = (n, u) => /^rtsps?:/i.test(u) ? [`  ${n}:`, `    - ${JSON.stringify(u)}`, `    - "ffmpeg:${n}#audio=opus"`] : [`  ${n}: ${JSON.stringify(u)}`];
     this.cfg.custom.forEach((c) => { const n = this.streamName(c.id); lines.push(...op(n, c.url)); const su = this.subUrl(c.url); if (su) lines.push(...op(n + '_sub', su)); });
+    REPLAY_SLOTS.forEach((n) => lines.push(`  ${n}:`));   // 0.7.246: empty streams the hub publishes instant replays into
     // 0.7.174: no re-encoded preview stream — the cameras' own small stream is used as it is (Daniel: no needless transcoding).
     // Wyze accounts: the camera engine needs the account to open each camera's encrypted local stream.
     const wz = this.store.config.wyze || {};
@@ -270,6 +273,29 @@ class CameraService extends EventEmitter {
       if (!!this.subBad[c.id] !== !ok) { this.subBad[c.id] = !ok; changed = true; console.log('[cameras] ' + c.name + ': small stream ' + (ok ? 'works' : 'gives no picture — using the main stream')); }
     }
     if (changed) this.emit('update');
+  }
+  // 0.7.244: one camera's address changed or was added — tell the running camera engine about just that camera (its API),
+  // instead of restarting the engine, which reconnected every camera and restarted every recorder at once and could lock
+  // up the hub for minutes. Falls back to a full restart if the engine doesn't take it.
+  async hotUpdate(id) {
+    this.writeConfig();   // so the change survives the next engine start
+    const c = this.cfg.custom.find((x) => x.id === id);
+    if (!c || !this.g2r) return this.reload();
+    try {
+      const n = this.streamName(id), su = this.subUrl(c.url);
+      const src = (name, u) => (/^rtsps?:/i.test(u) ? [u, 'ffmpeg:' + name + '#audio=opus'] : [u]);
+      const put = async (name, u) => {
+        await fetch(G2R_API + '/api/streams?src=' + encodeURIComponent(name), { method: 'DELETE', signal: AbortSignal.timeout(5000) }).catch(() => {});
+        if (!u) return;
+        const q = src(name, u).map((x) => 'src=' + encodeURIComponent(x)).join('&');
+        const r = await fetch(G2R_API + '/api/streams?name=' + encodeURIComponent(name) + '&' + q, { method: 'PUT', signal: AbortSignal.timeout(5000) });
+        if (!r.ok) throw new Error('engine said ' + r.status);
+      };
+      await put(n, c.url); await put(n + '_sub', su);
+      this.stopRecorder(id, 'Camera address changed'); this.stopLive(id);
+      setTimeout(() => this.syncRecorders(), 2000); setTimeout(() => this.checkSubs(), 8000);
+      this.emit('update'); return { hot: true };
+    } catch (e) { console.log('[cameras] quick update failed, restarting the camera engine:', e.message); return this.reload(); }
   }
   reload() {
     clearTimeout(this.reloadT);
@@ -525,12 +551,12 @@ class CameraService extends EventEmitter {
     c.url = url; this.save({ custom });
     if (this.subBad) delete this.subBad[id];
     const k = this.store.config.onvifDoorbell; if (k && k[id]) { delete k[id]; this.store.saveConfig({ onvifDoorbell: k }); }
-    this.reload(); this.emit('update'); return { ok: true };
+    this.hotUpdate(id).catch(() => this.reload()); this.emit('update'); return { ok: true };
   }
   // after a change: does the camera give a picture now? (go2rtc restarts first)
   async connTest(id) {
-    for (let i = 0; i < 4; i++) {
-      await new Promise((r) => setTimeout(r, i ? 3000 : 4000));
+    for (let i = 0; i < 3; i++) {
+      await new Promise((r) => setTimeout(r, i ? 3000 : 3000));
       try { const r = await fetch(`${G2R_API}/api/frame.jpeg?src=${encodeURIComponent(this.streamName(id))}`, { signal: AbortSignal.timeout(12000) }); if (r.ok && (await r.arrayBuffer()).byteLength > 500) return { picture: true }; } catch (e) { /* not yet */ }
     }
     return { picture: false };
@@ -618,6 +644,13 @@ class CameraService extends EventEmitter {
         const dir = path.join(p, 'Valu Dash Recordings');
         try { fs.mkdirSync(dir, { recursive: true }); const t = path.join(dir, '.write-test'); fs.writeFileSync(t, 'ok'); fs.unlinkSync(t); }
         catch (e) { throw new Error(`Valu Dash can't write to ${p} (${e.code || e.message}). Check the drive's permissions.`); }
+      }
+      if (p !== rec.path) {   // 0.7.245: a new drive takes over at once — every recorder restarts there, the index starts fresh
+        this.recs.forEach((r, id) => this.stopRecorder(id, 'Recording drive changed'));
+        this.driveOk = null; this.vc = new Map(); this.prep = new Map(); this.usedAt = 0;
+        setTimeout(() => { this.driveProbe(); }, 500);
+        setTimeout(() => { try { this.reindex(); } catch (e) { /* */ } this.emit('update'); }, 15e3);
+        console.log('[rec] recording drive changed:', rec.path || '(none)', '→', p || '(none)');
       }
       rec.path = p;
     }
@@ -981,12 +1014,12 @@ class CameraService extends EventEmitter {
   vcodec(f) {
     this.vc = this.vc || new Map(); if (this.vc.has(f)) return Promise.resolve(this.vc.get(f));
     return new Promise((ok) => {
-      const p = spawn(process.env.FFPROBE || FFMPEG.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1'), ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,codec_tag_string,profile,pix_fmt,width,height', '-of', 'json', f], { stdio: ['ignore', 'pipe', 'ignore'] });
+      const p = spawn(process.env.FFPROBE || FFMPEG.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1'), ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,codec_tag_string,profile,pix_fmt,width,height,avg_frame_rate', '-of', 'json', f], { stdio: ['ignore', 'pipe', 'ignore'] });
       let out = ''; p.stdout.on('data', (d) => { out += d; }); p.on('error', () => ok({ codec: '', tag: '', audio: '' }));
       p.on('close', () => {
         let st = []; try { st = JSON.parse(out).streams || []; } catch (e) { /* unreadable */ }
         const vs = st.find((x) => x.codec_type === 'video') || {}, as = st.find((x) => x.codec_type === 'audio') || {};
-        const v = { codec: String(vs.codec_name || '').toLowerCase(), tag: String(vs.codec_tag_string || '').toLowerCase(), profile: String(vs.profile || ''), pix: String(vs.pix_fmt || ''), w: vs.width || 0, h: vs.height || 0, audio: String(as.codec_name || '').toLowerCase() };
+        const v = { codec: String(vs.codec_name || '').toLowerCase(), tag: String(vs.codec_tag_string || '').toLowerCase(), profile: String(vs.profile || ''), pix: String(vs.pix_fmt || ''), w: vs.width || 0, h: vs.height || 0, fps: (() => { const q = String(vs.avg_frame_rate || '').split('/'); return +q[1] ? +q[0] / +q[1] : 0; })(), audio: String(as.codec_name || '').toLowerCase() };
         if (this.vc.size > 800) this.vc.clear(); if (v.codec) this.vc.set(f, v); ok(v);
       });
     });
@@ -1044,6 +1077,53 @@ class CameraService extends EventEmitter {
   }
   // ---- 0.7.165 instant playback: a recorded piece that is already H.264 + AAC (or silent) plays exactly as stored, through
   // an HLS playlist that points at the stored file. Nothing is converted, so it starts at once and scrubs fast.
+  // 0.7.246: instant replay. A recording plays through the camera engine like a live camera, so every screen shows it
+  // with the same player as live view and it starts in a second or two: the hub reads the recorded file at normal speed
+  // from the chosen moment (following it while it is still being recorded) and sends it into one of the engine's replay
+  // slots. No whole-file copy has to be built or downloaded first.
+  async replay(id, t, prev, compat) {
+    t = Number(t); if (!t) throw new Error('Which moment?');
+    if (prev) this.replayStop(prev);
+    const segs = this.recordings(id, ymdOf(t)).filter((x) => x.kind === 'rec').sort((a, b) => a.start - b.start);
+    const seg = segs.find((x) => t >= x.start && t < x.end) || segs.find((x) => x.start >= t && x.start - t < 120e3);
+    if (!seg) throw new Error('No recording kept for that moment');
+    const f = this.safeFile(id, seg.file), off = Math.max(0, (Math.max(t, seg.start) - seg.start) / 1000);
+    this.replays = this.replays || new Map();
+    let slot = REPLAY_SLOTS.find((n) => !this.replays.has(n));
+    if (!slot) { slot = Array.from(this.replays.entries()).sort((a, b) => a[1].t - b[1].t)[0][0]; this.replayStop(slot); }   // all busy: reuse the oldest
+    if (this.opusOk == null) { try { this.opusOk = /libopus/.test(require('child_process').execFileSync(FFMPEG, ['-hide_banner', '-encoders'], { timeout: 5000 }).toString()); } catch (e) { this.opusOk = false; } }
+    // A finished piece is seeked normally. The piece still being recorded can't be seeked, so the hub jumps by position in
+    // the file instead (the cameras record at a steady bit rate), 2 s early so the picture starts on a full frame, and follows it.
+    // 0.7.248: never converted unless asked for (compat) — the event window now plays recordings natively (hlsvod.js);
+    // this engine replay is kept only for older screens.
+    let vc = {}; try { vc = await Promise.race([this.vcodec(f), new Promise((r) => setTimeout(() => r({}), 4000))]); } catch (e) { /* unknown */ }
+    const conv = !!compat;
+    const vEnc = conv ? ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency', '-profile:v', 'main', '-pix_fmt', 'yuv420p', '-vf', 'scale=-2:720', '-g', '40', '-b:v', '2500k', '-maxrate', '3000k', '-bufsize', '3000k'] : ['-c:v', 'copy'];
+    let pos = [];
+    if (off > 0.5 && seg.live) { try { const size = fs.statSync(f).size, el = Math.max(1, (Date.now() - seg.start) / 1000), at = Math.max(0, Math.min(off, el) - 2) / el; pos = ['-skip_initial_bytes', String(Math.floor(size * at / 188) * 188)]; } catch (e) { /* from the start */ } }
+    else if (off > 0.5) pos = ['-ss', off.toFixed(2)];
+    const args = ['-hide_banner', '-loglevel', 'error', '-probesize', '1000000', '-analyzeduration', '1000000', '-re'].concat(pos, seg.live ? ['-follow', '1'] : [], ['-i', 'file:' + f, '-map', '0:v:0'],
+      vEnc, this.opusOk ? ['-map', '0:a:0?', '-c:a', 'libopus', '-b:a', '48k', '-ar', '48000'] : ['-an'],
+      ['-rtsp_transport', 'tcp', '-f', 'rtsp', 'rtsp://127.0.0.1:' + G2R_RTSP_PORT + '/' + slot]);
+    const p = spawn(FFMPEG, args, { stdio: ['ignore', 'ignore', 'pipe'] }); let err = ''; p.stderr.on('data', (d) => { if (err.length < 2000) err += d; });
+    const x = { t: Date.now(), p, id }; this.replays.set(slot, x);
+    p.on('close', (code) => { if (this.replays.get(slot) === x) { this.replays.delete(slot); if (code) console.log('[replay]', id, seg.file, 'stopped:', err.trim().split('\n').slice(-2).join(' | ')); } });
+    // wait until the engine has the picture (up to 8 s) so the player connects straight away
+    for (let i = 0; i < 32; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      if (p.exitCode != null) throw new Error('That recording can’t be replayed (' + (err.trim().split('\n').pop() || 'stopped') + ')');
+      try { const j = await (await fetch(G2R_API + '/api/streams?src=' + slot, { signal: AbortSignal.timeout(1500) })).json(); if ((j.producers || []).length) { x.ready = true; break; } } catch (e) { /* not yet */ }
+    }
+    if (!x.ready) { console.log('[replay]', id, seg.file, 'no picture after 8 s (' + (vc.codec || '?') + ' ' + (vc.w || '?') + 'x' + (vc.h || '?') + '):', err.trim().split('\n').pop() || 'nothing from ffmpeg'); this.replayStop(slot); throw new Error('The replay didn’t start'); }
+    console.log('[replay]', id, seg.file, 'at', Math.round(off) + ' s', conv ? '(converted from ' + (vc.codec || '?') + ' ' + (vc.w || '?') + 'x' + (vc.h || '?') + ' to 720p H.264)' : '(as recorded)');
+    clearInterval(this.replayT); this.replayT = setInterval(() => { this.replays.forEach((v, n) => { if (Date.now() - v.t > 15 * 60e3) this.replayStop(n); }); if (!this.replays.size) clearInterval(this.replayT); }, 60e3);
+    return { stream: slot, start: Math.max(t, seg.start), live: !!seg.live, file: seg.file };
+  }
+  replayStop(name) {
+    const x = (this.replays || new Map()).get(String(name || '')); if (!x) return { ok: false };
+    this.replays.delete(String(name)); try { x.p.kill('SIGKILL'); } catch (e) { /* gone */ }
+    return { ok: true };
+  }
   async hlsOk(id, rel) {
     const f = this.safeFile(id, rel); if (!/\.ts$/i.test(f) || /[\\/]\.recording[\\/]/.test(f)) return false;
     const vc = await this.vcodec(f);
@@ -1138,16 +1218,24 @@ class CameraService extends EventEmitter {
   wipe(id) {
     const list = id === 'all' ? this.all() : this.all().filter((c) => c.id === id); if (!list.length) throw new Error('Unknown camera');
     const root = this.recDir(); if (!root) throw new Error('No recording drive is set');
-    let n = 0;
+    let n = 0; const moves = [];
     list.forEach((c) => {
       this.stopRecorder(c.id, 'Footage deleted');
-      const dir = path.join(root, this.fold(c)); let L = []; try { L = fs.readdirSync(dir); } catch (e) { return; }
-      L.forEach((x) => { if (x === 'Exports') return; try { fs.rmSync(path.join(dir, x), { recursive: true, force: true }); n++; } catch (e) { /* in use */ } });
+      // 0.7.244: delete in the background — removing weeks of footage from a network drive (NAS) one file at a time used to
+      // freeze the whole hub until it finished. The folder is renamed first, so new recordings start in a clean folder at once.
+      const dir = path.join(root, this.fold(c));
+      const trash = path.join(root, '.deleting', safeName(c.name) + '-' + Date.now());
+      moves.push(fs.promises.readdir(dir).then(async (L) => {
+        await fs.promises.mkdir(trash, { recursive: true });
+        for (const x of L) { if (x === 'Exports') continue; try { await fs.promises.rename(path.join(dir, x), path.join(trash, x)); } catch (e) { /* in use */ } }
+        const t0 = Date.now();
+        fs.promises.rm(trash, { recursive: true, force: true, maxRetries: 2 }).then(() => { console.log('[cameras] old footage of', c.name, 'deleted (' + Math.round((Date.now() - t0) / 1000) + ' s)'); this.usedAt = 0; this.emit('update'); }, (e) => console.log('[cameras] deleting old footage of', c.name, e.message));
+      }).catch(() => { /* nothing there */ })); n++;
       this.idx.removeCam(this.fold(c)); try { this.idx.s && this.idx.s.pDelCam.run(this.fold(c)); this.idx.prot = null; } catch (e) { /* */ }
     });
-    try { fs.rmSync(path.join(this.dir, 'playcache'), { recursive: true, force: true }); } catch (e) { /* */ }
+    fs.promises.rm(path.join(this.dir, 'playcache'), { recursive: true, force: true }).catch(() => {});
     this.vc = new Map(); this.prep = new Map(); this.usedAt = 0;   // storage numbers are measured again on the next look
-    setTimeout(() => { this.syncRecorders(); this.usedAt = 0; this.emit('update'); }, 2500);
+    Promise.all(moves).then(() => setTimeout(() => { this.syncRecorders(); this.usedAt = 0; this.emit('update'); }, 1500));   // recording starts again once the old footage is moved aside
     console.log('[cameras] recordings deleted for', id === 'all' ? 'all cameras' : list[0].name);
     return { ok: true, cameras: list.length, ids: list.map((c) => c.id) };
   }
@@ -1157,7 +1245,8 @@ class CameraService extends EventEmitter {
     const gone = (rel) => { if (!cnD) return; this.idx.remove(cnD, rel); if (root0) this.idx.removePack(root0, cnD, rel); };
     if (b.file) { fs.unlinkSync(this.safeFile(id, String(b.file))); gone(String(b.file)); n = 1; }
     else if (b.day && /^\d{4}-\d{2}-\d{2}$/.test(b.day)) {
-      this.recordings(id, b.day).forEach((r) => { if (r.live) return; try { fs.unlinkSync(this.safeFile(id, r.file)); gone(r.file); n++; } catch (e) { /* in use */ } });
+      const L = this.recordings(id, b.day).filter((r) => !r.live); L.forEach((r) => gone(r.file)); n = L.length;
+      (async () => { for (const r of L) { try { await fs.promises.unlink(this.safeFile(id, r.file)); } catch (e) { /* in use */ } } this.usedAt = 0; this.emit('update'); })();   // 0.7.244: in the background
     } else throw new Error('Pick a file or a day');
     return { ok: true, deleted: n };
   }

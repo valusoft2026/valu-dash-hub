@@ -165,7 +165,10 @@ class Sequences extends EventEmitter {
           if (v && was === false) fire = t.t === 'temp' ? 'temperature' : 'device changed';
         }
       }
-      if (fire && fire !== 'skip') this.start(s.id, fire, T).catch(() => {});
+      if (fire && fire !== 'skip') {
+        const lm = fire.match(/\(late: the hub was off at (.+), (\d+) min ago\)$/);
+        this.start(s.id, fire, T).then((r) => { if (!lm) return; if (r && r.skipped) this.tellLate(s.name + ' was due at ' + lm[1] + ' while the hub was off — not run late: ' + r.skipped + '.'); else this.tellLate(s.name + ' was due at ' + lm[1] + ' — the hub was off, so it started now, ' + lm[2] + ' min late.'); }).catch(() => {});
+      }
     }
   }
   /** A start whose minute was more than 2 minutes ago (the hub was off or restarting): run it late if the sequence allows
@@ -175,8 +178,7 @@ class Sequences extends EventEmitter {
     const at = w.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     if (!s.late || late > s.late) { this.logSkip(s, why, 'the hub was off at ' + at + ' (' + late + ' min ago' + (s.late ? ', more than the ' + s.late + ' min allowed' : ', running late is off for this one') + ')'); this.tellLate(s.name + ' didn’t run at ' + at + ' — the hub was off.'); return 'skip'; }
     if (this.opensSomething(s)) { this.logSkip(s, why, 'the hub was off at ' + at + ' and it opens a garage door — not done late without you'); this.tellLate(s.name + ' was due at ' + at + ' but the hub was off. It opens a garage door, so it wasn’t run late — run it yourself if you still want it.'); return 'skip'; }
-    this.tellLate(s.name + ' was due at ' + at + ' — the hub was off, so it started now, ' + late + ' min late.');
-    return why + ' (late: the hub was off at ' + at + ')';
+    return why + ' (late: the hub was off at ' + at + ', ' + late + ' min ago)';   // the notice is sent once start() says whether it really ran
   }
   opensSomething(s, seen) {
     seen = seen || {}; if (seen[s.id]) return false; seen[s.id] = 1;

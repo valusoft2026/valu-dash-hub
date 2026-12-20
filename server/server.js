@@ -74,6 +74,8 @@ const store = {
 const alexa = new AlexaService(store, { ip: IP, proxyPort: LOGIN_PORT });
 const ring = new RingService(store);
 const cams = new CameraService(store, ring, { webrtcPort: WEBRTC_PORT, dataDir: DATA });
+const { HlsVod } = require('./hlsvod');
+const hlsVod = new HlsVod({ dir: DATA, ffmpeg: process.env.FFMPEG || 'ffmpeg', vcodec: (f) => cams.vcodec(f) });   // 0.7.248: native HLS playback of recordings
 const ai = new AIService(store, cams, ring, { dataDir: DATA });
 const Cloud = require('./cloud');
 const cloud = new Cloud(store, cams, ai, DATA);
@@ -686,7 +688,7 @@ const NEED = {
   'POST /api/cameras/live': 'live', 'GET /api/cameras/snapshot': 'live', 'CAM': 'live',
   'POST /api/recordings/days': 'playback', 'POST /api/recordings/list': 'playback', 'POST /api/recordings/protected': 'playback', 'POST /api/recordings/protect': 'export', 'POST /api/recordings/unprotect': 'export', 'POST /api/recordings/reindex': 'admin', 'GET /api/recordings/play': 'playback',
   'POST /api/recordings/export': 'export', 'POST /api/recordings/exportset': 'export', 'GET /api/recordings/setzip': 'export', 'POST /api/recordings/offset': 'playback', 'POST /api/recordings/probe': 'playback', 'POST /api/recordings/prepare': 'playback', 'GET /api/recordings/download': 'export', 'POST /api/clips/start': 'export', 'POST /api/clips/stop': 'export',
-  'POST /api/recordings/delete': 'deleteFootage', 'POST /api/recordings/wipe': 'deleteFootage', 'POST /api/search': 'playback', 'POST /api/smartsearch': 'playback', 'GET /api/clip': 'playback', 'POST /api/clip/install': 'admin', 'POST /api/clip/reindex': 'admin', 'POST /api/recordings/paths': 'playback', 'POST /api/report': 'playback', 'POST /api/recordings/calendar': 'playback', 'POST /api/recordings/day': 'playback', 'GET /api/events/pic': 'playback', 'GET /api/webcam/img': 'live', 'POST /api/ai': 'admin', 'GET /api/homekit': 'admin', 'POST /api/lists/add': 'control', 'POST /api/lists/default': 'manage', 'POST /api/reminders/add': 'control', 'POST /api/reminders/remove': 'control', 'POST /api/lists/set': 'control', 'POST /api/lists/remove': 'control', 'POST /api/lists/suggest-hide': 'control', 'POST /api/geo/suggest': 'admin', 'GET /api/debug/alexa': 'admin', 'POST /api/homekit': 'admin', 'POST /api/homekit/camera': 'admin', 'POST /api/homekit/reset': 'admin', 'POST /api/restore': 'admin',
+  'POST /api/recordings/vodlog': 'playback', 'POST /api/recordings/replay': 'playback', 'POST /api/recordings/replay/stop': 'playback', 'POST /api/recordings/delete': 'deleteFootage', 'POST /api/recordings/wipe': 'deleteFootage', 'POST /api/search': 'playback', 'POST /api/smartsearch': 'playback', 'GET /api/clip': 'playback', 'POST /api/clip/install': 'admin', 'POST /api/clip/reindex': 'admin', 'POST /api/recordings/paths': 'playback', 'POST /api/report': 'playback', 'POST /api/recordings/calendar': 'playback', 'POST /api/recordings/day': 'playback', 'GET /api/events/pic': 'playback', 'GET /api/webcam/img': 'live', 'POST /api/ai': 'admin', 'GET /api/homekit': 'admin', 'POST /api/lists/add': 'control', 'POST /api/lists/default': 'manage', 'POST /api/reminders/add': 'control', 'POST /api/reminders/remove': 'control', 'POST /api/lists/set': 'control', 'POST /api/lists/remove': 'control', 'POST /api/lists/suggest-hide': 'control', 'POST /api/geo/suggest': 'admin', 'GET /api/debug/alexa': 'admin', 'POST /api/homekit': 'admin', 'POST /api/homekit/camera': 'admin', 'POST /api/homekit/reset': 'admin', 'POST /api/restore': 'admin',
   'GET /api/health': 'control', 'POST /api/health/profile': 'control', 'POST /api/health/plan': 'control', 'POST /api/health/log': 'control', 'POST /api/health/weight': 'control', 'GET /api/health/video': 'control', 'POST /api/health/med': 'control', 'POST /api/health/take': 'control', 'POST /api/health/apple': 'control', 'GET /api/health/coach': 'control', 'POST /api/health/food': 'control', 'POST /api/health/food/edit': 'control', 'GET /api/health/day': 'control', 'POST /api/health/food/lookup': 'control', 'POST /api/health/claim': 'control', 'POST /api/health/report': 'control', 'GET /api/health/mail': 'admin', 'POST /api/health/mail': 'admin', 'GET /api/health/vision': 'control', 'POST /api/health/vision': 'admin',
   'POST /api/layout': 'manage', 'POST /api/rooms/rename': 'manage', 'POST /api/rooms/order': 'manage', 'POST /api/rooms/add': 'manage', 'POST /api/device/hide': 'manage', 'POST /api/device/same': 'manage', 'POST /api/device/pics-reset': 'manage', 'POST /api/device/look': 'control', 'POST /api/tv/status': 'control', 'POST /api/music': 'control', 'POST /api/beta/speaker-group': 'admin', 'GET /api/media': 'control', 'GET /api/media/amazon-playlists': 'control', 'POST /api/media/cmd': 'control', 'POST /api/tv/key': 'control', 'POST /api/tv/sleep': 'control', 'POST /api/tv/app': 'control', 'POST /api/tv/type': 'control', 'POST /api/tv/connect': 'manage', 'POST /api/tv/forget': 'manage', 'POST /api/fetch-image': 'control', 'POST /api/photosearch': 'control', 'POST /api/image/reset-auto': 'manage', 'GET /api/wled': 'manage', 'POST /api/wled/add': 'manage', 'POST /api/wled/plug': 'manage', 'POST /api/wled/scan': 'manage', 'POST /api/wled/remove': 'manage', 'POST /api/wled/details': 'control', 'POST /api/calendars/add': 'control', 'POST /api/homeicon': 'control', 'POST /api/calendars/remove': 'control', 'POST /api/calendars/update': 'control', 'POST /api/calendars/refresh': 'control', 'GET /api/gcal': 'manage', 'GET /api/st': 'manage', 'POST /api/st/client': 'admin', 'POST /api/st/auth': 'admin', 'POST /api/st/token': 'admin', 'POST /api/st/easy': 'admin', 'POST /api/st/refresh': 'manage', 'POST /api/st/disconnect': 'admin', 'GET /api/looks': 'control', 'GET /api/spotify': 'control', 'POST /api/spotify/client': 'admin', 'POST /api/spotify/auth': 'control', 'POST /api/spotify/finish': 'control', 'POST /api/spotify/signout': 'control', 'GET /api/spotify/playlists': 'control', 'GET /api/spotify/now': 'control', 'POST /api/spotify/tracks': 'control', 'POST /api/spotify/cmd': 'control', 'POST /api/spotify/play': 'control', 'POST /api/spotify/share': 'admin', 'GET /api/me/music': 'control', 'POST /api/me/music': 'control', 'POST /api/looks/save': 'control', 'POST /api/looks/remove': 'control', 'POST /api/gcal/client': 'admin', 'POST /api/gcal/auth': 'admin', 'POST /api/gcal/finish': 'admin', 'POST /api/gcal/pick': 'manage', 'POST /api/gcal/disconnect': 'admin', 'POST /api/gcal/event': 'control', 'POST /api/cameras/add': 'manage', 'POST /api/cameras/addmany': 'manage', 'POST /api/cameras/wyze/signin': 'manage', 'POST /api/cameras/wyze/list': 'manage', 'POST /api/cameras/wyze/signout': 'manage', 'POST /api/cameras/tuya/list': 'manage', 'GET /api/cameras/find': 'manage', 'POST /api/cameras/onvif': 'manage', 'GET /api/govee': 'manage', 'GET /api/govee/account': 'manage', 'GET /api/brands': 'manage', 'POST /api/brands/link': 'admin', 'POST /api/brands/unlink': 'admin', 'POST /api/brands/sync': 'manage', 'POST /api/brands/alone': 'manage', 'POST /api/lifx/effect': 'control', 'GET /api/lifx/scenes': 'control', 'POST /api/lifx/scene': 'control', 'POST /api/govee/account': 'admin', 'POST /api/govee/account/sync': 'manage', 'POST /api/govee/scenes': 'control', 'POST /api/device/refresh': 'control', 'POST /api/device/trace': 'manage', 'POST /api/climate': 'control', 'POST /api/govee/scene': 'control', 'POST /api/govee/map': 'manage', 'POST /api/govee/blink': 'manage', 'POST /api/cameras/ringfast': 'admin', 'POST /api/cameras/ringfast/off': 'admin', 'POST /api/cameras/remove': 'manage', 'POST /api/cameras/restore': 'manage',
   'POST /api/cameras/settings': 'manage', 'POST /api/cameras/conn': 'manage', 'POST /api/cameras/setconn': 'manage', 'POST /api/cameras/rename': 'manage', 'GET /api/cameras/archive': 'playback', 'POST /api/cameras/archive': 'deleteFootage', 'GET /api/setup/suggest': 'manage', 'POST /api/places/contacts': 'manage', 'POST /api/webcams': 'manage',
@@ -1186,6 +1188,9 @@ const routes = {
     return { day, cams: list, events: ai.dayEvents(day).map((e) => (ds[e.id] ? Object.assign(e, { desc: ds[e.id] }) : e)) };
   },
   'POST /api/recordings/delete': async (b) => cams.deleteRecordings(String(b.id), b),
+  'POST /api/recordings/replay': async (b) => cams.replay(String(b.id || ''), b.t, b.prev, !!b.compat),   // 0.7.246: instant replay through the camera engine
+  'POST /api/recordings/replay/stop': async (b) => cams.replayStop(b.stream),
+  'POST /api/recordings/vodlog': async (b) => { console.log('[vod client]', String(b.what || '').slice(0, 40), String(b.file || '').slice(-60), JSON.stringify(b.t || {}).slice(0, 400), String(b.ua || '').slice(0, 60)); return { ok: true }; },   // 0.7.251: how long a screen took to start a recording
   'POST /api/recordings/wipe': async (b) => {
     const want = b.all ? ['all'] : Array.isArray(b.ids) && b.ids.length ? b.ids.map(String) : [String(b.id || '')];
     const r = { ok: true, cameras: 0, ids: [] };
@@ -1770,7 +1775,7 @@ const routes = {
   'POST /api/cameras/add': async (b) => {   // name + address, and optionally its room and how it records, all in one go
     const r = cams.add(b, true);
     if ('record' in b || 'detect' in b) cams.setCamera(r.id, { record: !!b.record, detect: b.detect !== false && !!b.record });
-    cams.reload();
+    cams.hotUpdate(r.id).catch(() => cams.reload());   // 0.7.244: only the new camera, no full engine restart
     const room = String(b.room || '');
     if (room && (store.layout.rooms || []).some((x) => x.id === room)) { const pl = store.layout.placements = store.layout.placements || {}; pl[r.id] = Object.assign({}, pl[r.id], { room }); store.saveLayout(store.layout); }
     push(); return r;
@@ -1843,7 +1848,11 @@ const routes = {
   'POST /api/clips/stop': async (b) => cams.clipStop(String(b.clipId))
 };
 
+// 0.7.254: says in the log when the hub itself is slow — a request that took over 0.7 s to answer ("[slow]"), or the hub
+// being unable to do anything for over 0.4 s ("[lag]") — so a slow screen can be told apart from a slow hub.
+(function () { let last = Date.now(), n = 0; setInterval(() => { const d = Date.now() - last - 200; last = Date.now(); if (d > 400 && n++ < 500) console.log('[lag] hub was busy for', d, 'ms'); }, 200).unref(); setInterval(() => { n = 0; }, 600e3).unref(); })();
 const server = http.createServer(async (req, res) => {
+  { const t0s = Date.now(), u0 = String(req.url || '').split('?')[0]; if (!/^\/(cam\/|api\/events)/.test(u0)) res.on('finish', () => { const d = Date.now() - t0s; if (d > 700) console.log('[slow]', req.method, u0.slice(0, 60), d + ' ms', res.statusCode); }); }
   const url = new URL(req.url, 'http://x');
   const ip = clientIp(req);
   // LAN only unless Internet access is switched on in Settings
@@ -2052,6 +2061,23 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': snap.type, 'Cache-Control': 'no-store' }); return res.end(snap.buf);
     } catch (e) { return send(res, 404, { error: e.message }); }
   }
+  // 0.7.248: native HLS playback — the original recording repackaged (not re-encoded) as fMP4 HLS, H.265 tagged hvc1 (hlsvod.js).
+  // GET /api/recordings/vod?id=&file= prepares it and redirects to its master playlist; the playlist and segments follow.
+  if (sess && req.method === 'GET' && (url.pathname === '/api/recordings/vod' || url.pathname.startsWith('/api/recordings/vod/'))) {
+    if (!can(sess, 'playback')) return send(res, 403, { error: 'Not allowed' });
+    if (url.pathname === '/api/recordings/vod') {
+      try {
+        const f = cams.safeFile(String(url.searchParams.get('id') || ''), String(url.searchParams.get('file') || ''));
+        if (!/\.ts$/i.test(f)) return send(res, 409, { error: 'Not a camera recording' });
+        const t0v = Date.now(); const r = await hlsVod.open(f, false); console.log('[vod] open', path.basename(f), (Date.now() - t0v) + ' ms', r.key.slice(0, 6), req.headers.range || '');
+        res.writeHead(302, { Location: 'vod/' + r.key + '/master.m3u8', 'Cache-Control': 'no-store', 'X-Vod-Codec': r.info.codec || '', 'X-Vod-Live': r.live ? '1' : '0' });
+        return res.end();
+      } catch (e) { return send(res, /not found/i.test(e.message) ? 404 : 409, { error: e.message }); }
+    }
+    const m = /^\/api\/recordings\/vod\/([a-f0-9]{24})\/([A-Za-z0-9.]+)$/.exec(url.pathname);
+    if (!m) return send(res, 404, { error: 'Not found' });
+    return hlsVod.serve(m[1], m[2], res, req.headers.range);
+  }
   if (sess && req.method === 'GET' && (url.pathname === '/api/recordings/play' || url.pathname === '/api/recordings/download' || url.pathname === '/api/recordings/hls' || url.pathname === '/api/recordings/seg')) {
     try {
       const id = String(url.searchParams.get('id') || ''), f = String(url.searchParams.get('file') || '');
@@ -2062,7 +2088,11 @@ const server = http.createServer(async (req, res) => {
         if (f) return cams.hlsOk(id, f).then((ok) => ok ? m3u8(cams.hlsOne(id, f)) : send(res, 409, { error: 'This recording needs converting' }), (e) => send(res, 404, { error: e.message }));
         return cams.hlsDay(id, String(url.searchParams.get('day') || '')).then(m3u8, (e) => send(res, 409, { error: e.message }));
       }
-      if (url.pathname.endsWith('play') && url.searchParams.get('hls') === '1' && url.searchParams.get('fix') !== '1' && await cams.hlsOk(id, f).catch(() => false)) return m3u8(cams.hlsOne(id, f));
+      // 0.7.248: Apple screens (native HLS) get the recording as it was recorded, repackaged as fMP4 HLS — H.265 included, no converting
+      if (url.pathname.endsWith('play') && url.searchParams.get('hls') === '1' && url.searchParams.get('fix') !== '1' && /\.ts$/i.test(f)) {
+        const t0v = Date.now(), ff = cams.safeFile(id, f), r = await hlsVod.open(ff, false)   /* 0.7.253: a piece still being recorded is packaged as it stands now (a finished playlist), not followed — Safari sat on the growing playlist */; console.log('[vod] open', path.basename(ff), (Date.now() - t0v) + ' ms', r.key.slice(0, 6), req.headers.range || '');
+        res.writeHead(302, { Location: 'vod/' + r.key + '/master.m3u8', 'Cache-Control': 'no-store' }); return res.end();
+      }
       if (url.pathname.endsWith('play')) return cams.play(id, f, res, +url.searchParams.get('ss') || 0, req.headers.range, url.searchParams.get('fix') === '1').catch((e) => { if (!res.headersSent) send(res, 404, { error: e.message }); });
       return cams.download(id, f, res);
     } catch (e) { return send(res, 404, { error: e.message }); }

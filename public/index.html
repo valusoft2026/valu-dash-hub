@@ -4801,6 +4801,7 @@ html body #tl .lev{position:absolute;height:11px;min-width:5px;width:.45%;margin
 
 .rec-l24{width:100%;justify-content:center;margin:0 0 12px}
 .rec-l24.act{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.recload .rec-fixbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;pointer-events:auto}.recload .rec-fixnote{display:block;margin-top:6px;opacity:.7;font-size:12px}
 .recload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center;gap:10px;flex-direction:column;padding:14px 20px;border-radius:16px;color:#fff;font-size:13.5px;font-weight:600;text-align:center;max-width:80%;
  background:rgba(20,22,30,.6);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none;z-index:3}
 .recload.on{display:flex}.recload .glbar{width:160px}.recload.err{background:rgba(120,20,30,.75)}
@@ -8734,6 +8735,11 @@ select.inp.sqdev{flex:1 1 100%!important;width:100%!important;min-width:0!import
 .hx-rl>div{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}.hx-rl span{color:var(--muted)}.hx-rl b{font-weight:500}
 .hx-old summary{cursor:pointer;padding:8px 0}.hx-dayhd{display:flex;align-items:center;gap:10px;margin:0 0 10px}.hx-dayhd h2{margin:0;font-size:1.05em}
 @media (max-width:600px){#hx-foodtxt{flex-basis:100%!important;min-width:0!important}.hx-rl>div{grid-template-columns:1fr;gap:2px}.hx-sg img{width:100px;flex-basis:100px}}
+
+/* 0.7.246 instant replay */
+#clippop .cp-live{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+#clippop .cp-vid{position:relative}
+#clippop .cp-rpt{position:absolute;left:12px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 13px/1.3 system-ui;pointer-events:none}
 </style>
 </head>
 <body>
@@ -11840,8 +11846,8 @@ function playAt(t) {
   R.seg = seg; R.segOff = off; R.at = seg.start + off * 1000;
   var v = $('#recv'); if (!v) return;
   if (seg.kind === 'rec') try { v.poster = 'api/recordings/frame?id=' + encodeURIComponent(R.cam) + '&t=' + Math.round(Math.max(t, seg.start) / 500) * 500; } catch (e) { /* */ }   // the exact picture at the playhead shows at once
-  if ((S.recFixCam || {})[R.cam] >= 2 && !(S.recFix = S.recFix || {})[seg.file]) { S.recFix[seg.file] = true; S.recConv = Date.now(); recLoading(true); return recPrepare(R.cam, seg.file, t); }
-  var src = 'api/recordings/play?id=' + encodeURIComponent(R.cam) + '&file=' + encodeURIComponent(seg.file) + ((S.recFix || {})[seg.file] ? '&fix=1' : HLSNAT && /\.ts$/i.test(seg.file) ? '&hls=1' : '');   // 0.7.165: Safari/iPhone/iPad/Mac play the stored piece as it is — no converting
+  if ((S.recCompat || {})[R.cam] && !(S.recFix = S.recFix || {})[seg.file]) { S.recFix[seg.file] = true; S.recConv = Date.now(); recLoading(true); return recPrepare(R.cam, seg.file, t); }
+  var src = 'api/recordings/play?id=' + encodeURIComponent(R.cam) + '&file=' + encodeURIComponent(seg.file) + ((S.recFix || {})[seg.file] ? '&fix=1' : HLSHEVC && /\.ts$/i.test(seg.file) ? '&hls=1' : '');   // 0.7.165: Safari/iPhone/iPad/Mac play the stored piece as it is — no converting
   // the playable copy starts on its first full picture, a moment after the file's own start: R.segOff is that moment,
   // so every time shown (clock, boxes, timeline) lines up with what's on screen
   var known = (S.recKoff = S.recKoff || {})[seg.file]; R.segOff = known || 0;
@@ -11849,7 +11855,7 @@ function playAt(t) {
   var jump = function () { v.removeEventListener('loadedmetadata', jump); try { v.currentTime = Math.max(0, off - (R.segOff || 0)); } catch (e) { /* not seekable yet */ } };
   recLoading(true);
   if (v.getAttribute('data-src') === src && v.readyState > 0) { try { v.currentTime = Math.max(0, off - (R.segOff || 0)); } catch (e) { /* */ } }
-  else { v.setAttribute('data-src', src); v.addEventListener('loadedmetadata', jump); v.src = src; }
+  else { v.setAttribute('data-src', src); v.addEventListener('loadedmetadata', jump); vodTime(v, 'recordings', seg.file, { off: off }); v.src = src; }
   if (S.rec.playing === false && REV.dir > 0) { /* stays paused */ } else { S.rec.playing = true; if (REV.dir > 0) { v.playbackRate = REV.rate; v.play().catch(function (er) { if (er && er.name === 'NotAllowedError') { S.rec.playing = false; tpRefresh(); recLoading(false); toast('Ready — press play'); } }); } }
   tpRefresh();
   var c = $('#recclock'); if (c) c.textContent = clockText(R.at);
@@ -15437,7 +15443,7 @@ document.addEventListener('click', function (e) {
       if (!nex) S.data.rooms.push({ id: nid, name: nrn.slice(0, 40), x: 39, y: 35, w: 22, h: 30 });
       nrd.room = nid; nrd.x = nrd.y = null; S.data = normalize(S.data); saveLayout(); renderSide(); toast(nrd.name + ' → ' + nrn + (nex ? '' : ' (new room)')); renderPage(true); break; }
     case 'wall-clip': clipPop(a.getAttribute('data-cam'), +a.getAttribute('data-t'), (a.querySelector('u') || {}).textContent || ''); break;
-    case 'clip-close': var cpx = $('#clippop'); if (cpx) cpx.remove(); break;
+    case 'clip-close': var cpx = $('#clippop'); if (cpx) { cpEnd(cpx); cpx.remove(); } break;
     case 'cr-review': crReview(+a.getAttribute('data-i')); break;
     case 'sq-fav': { var fsid = 'seq:' + a.getAttribute('data-id'), ffi = (S.data.favorites || []).indexOf(fsid); S.data.favorites = (S.data.favorites || []).slice(); if (ffi >= 0) S.data.favorites.splice(ffi, 1); else S.data.favorites.push(fsid);
       S.favs = S.data.favorites.slice(); pref('favorites', S.favs); saveLayout(); a.classList.toggle('faved', ffi < 0); a.setAttribute('aria-pressed', String(ffi < 0)); var fqd = dev(fsid); toast((fqd ? fqd.name : 'Sequence') + (ffi < 0 ? ' added to Favorites' : ' removed from Favorites')); break; }
@@ -15466,8 +15472,9 @@ document.addEventListener('click', function (e) {
     case 'cp-all': { var cpa = $('#clippop'); if (cpa) cpa.remove(); var tat2 = +a.getAttribute('data-t'), C9 = CRst(); C9.playing = true; if (S.page === 'cameras' && S.camTab === 'control') crSeek(tat2); else { S.page = 'cameras'; S.camTab = 'control'; C9.mode = 'play'; C9.t = tat2; render(); } break; }
     case 'cp-bm': { var bmt = +a.getAttribute('data-t'), bmc = a.getAttribute('data-cam'), C8 = CRst(); req('POST', 'api/bookmarks/add', { t: bmt, cams: [bmc], note: (($('#clippop .cp-hd small') || {}).textContent || '').split(' · ')[0] }).then(function (r) { C8.bm = [r.bookmark].concat(C8.bm || []); if (S.camTab === 'control') { crPaintSide(); crPaintTl(); } toast('Bookmarked'); }, fail); break; }
     case 'cp-save': { var svt = +a.getAttribute('data-t'), svc = a.getAttribute('data-cam'); a.disabled = true; toast('Saving the clip…'); req('POST', 'api/recordings/export', { id: svc, start: svt - 10e3, end: svt + 20e3, stamp: !!lp('recStamp', true) }).then(function (r) { a.disabled = false; toast('Saved in the camera’s Exports folder'); if (r && r.file) downloadFile('api/recordings/download?id=' + encodeURIComponent(svc) + '&file=' + encodeURIComponent(r.file)); }, function (er) { a.disabled = false; toast(er.message, true); }); break; }
-    case 'clip-back': var cpv = $('#cpv'); if (cpv) cpStep(cpv, -(+a.getAttribute('data-s'))); break;
-    case 'clip-full': var cpc = a.getAttribute('data-cam'), cpt = +a.getAttribute('data-t'); var cpo = $('#clippop'); if (cpo) cpo.remove(); if (WALL) wallClose(); S.page = 'cameras'; render(); evOpen(cpt, cpc, ''); break;
+    case 'rec-compat': S.recFix = S.recFix || {}; S.recFix[a.getAttribute('data-file')] = true; if (a.getAttribute('data-all')) { S.recCompat = S.recCompat || {}; S.recCompat[a.getAttribute('data-cam')] = true; } S.recConv = Date.now(); recLoading(true); recPrepare(a.getAttribute('data-cam'), a.getAttribute('data-file'), +a.getAttribute('data-t')); break;
+    case 'clip-back': var cpo2 = $('#clippop'); if (cpo2 && cpo2._rp) { var rp = cpo2._rp, at = rp.start + (Date.now() - rp.t0) - (+a.getAttribute('data-s')) * 1000; cpReplay(cpo2, Math.min(at, Date.now() - 3000)); break; } var cpv = $('#cpv'); if (cpv) cpStep(cpv, -(+a.getAttribute('data-s'))); break;
+    case 'clip-full': var cpc = a.getAttribute('data-cam'), cpt = +a.getAttribute('data-t'); var cpo = $('#clippop'); if (cpo) { cpEnd(cpo); cpo.remove(); } if (WALL) wallClose(); S.page = 'cameras'; render(); evOpen(cpt, cpc, ''); break;
     case 'alexa-refresh': toast('Asking Amazon for your devices…'); req('POST', 'api/alexa/refresh', {}).then(function (r) { toast('Updated — ' + r.devices + ' devices from Alexa'); }, function (e) { toast(e.message, true); }); break;
     case 'app-icon': var icv = a.getAttribute('data-v'); pref('appIcon', icv); try { window.webkit.messageHandlers.vdIcon.postMessage(icv); } catch (e) {} renderPage(true); toast('App icon changed'); break;
     case 'wall-default': case 'wall-close': case 'wall-n': case 'wall-pg': case 'wall-rot': case 'wall-live': case 'wall-term': case 'wall-clear': case 'wall-solo': case 'wall-batt': wallAct(act, a); break;
@@ -16091,7 +16098,7 @@ document.addEventListener('click', function (e) {
       var body = { id: id, host: ($('#ccHost') || {}).value, port: ($('#ccPort') || {}).value };
       if ($('#ccUser')) body.user = $('#ccUser').value; if ($('#ccPass') && $('#ccPass').value) body.password = $('#ccPass').value;
       cc.busy = true; renderPage(true);
-      req('POST', 'api/cameras/setconn', body).then(function (r) { S.camConn = null; S.camSetup = null; loadCamSetup(); toast(r.same ? 'Nothing changed' : r.picture ? 'Saved — the camera is answering' : 'Saved, but no picture yet. Check the IP address and password', !r.same && !r.picture); }, function (er) { cc.busy = false; renderPage(true); toast(er.message, true); }); break; }
+      req('POST', 'api/cameras/setconn', body).then(function (r) { S.camConn = null; S.camSetup = null; loadCamSetup(); toast(r.same ? 'Nothing changed' : r.picture ? 'Saved — the camera is answering' : 'Saved the new address ' + body.host + '. The camera isn’t sending video there yet — check that RTSP is turned on in the camera’s own app, and the password', false); }, function (er) { cc.busy = false; renderPage(true); toast(er.message, true); }); break; }
     case 'cam-rmask': S.camRm = id; renderPage(true); break;
     case 'cam-rmno': S.camRm = null; renderPage(true); break;
     case 'cam-remove': { var wipe = a.getAttribute('data-wipe') === '1'; a.disabled = true; req('POST', 'api/cameras/remove', { id: id, wipe: wipe }).then(function (r) { S.camRm = null; toast(wipe ? (r.wiped ? 'Camera and its recordings removed' : 'Camera removed — its recordings couldn’t be deleted') : 'Camera removed · recordings kept'); S.camSetup = null; loadCamSetup(); }, function (er) { a.disabled = false; toast(er.message, true); }); break; }
@@ -19477,6 +19484,19 @@ function evQuery(q, evs) {
 /* playback helpers: a loading/error note on the video, and "no longer seen" after you open an event */
 // Have the hub convert a piece first and wait for it here (with a note on the video), then play it. The video request
 // itself is then answered at once — a slow answer is what made the phone give up.
+// 0.7.248: the address a <video> plays a recording from. Apple screens (Safari, iPhone, iPad, Mac app) get the original recording
+// repackaged as native HLS — H.265 included, full resolution, no converting; other browsers get the MP4 copy as before.
+// 0.7.251: tells the hub how long this screen took to start a recording (hub log: "[vod client]"), so a slow start can be traced
+function vodTime(v, what, file, extra) {
+  var t0 = Date.now(), T = extra || {}, sent = false, K = ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'playing', 'waiting', 'stalled', 'suspend', 'error', 'seeking', 'seeked'], h = {};
+  var send = function () { if (sent) return; sent = true; K.forEach(function (k) { v.removeEventListener(k, h[k]); }); T.rs = v.readyState; T.ns = v.networkState; T.w = v.videoWidth; T.err = v.error ? v.error.code : 0; T.src = (v.currentSrc || '').indexOf('m3u8') > 0 ? 'hls' : (v.currentSrc || '').indexOf('hls=1') > 0 ? 'hls?' : 'mp4'; req('POST', 'api/recordings/vodlog', { what: what, file: file, t: T, ua: (navigator.userAgent.match(/(Version\/[\d.]+|Chrome\/[\d.]+|Mobile\/\w+)/g) || []).join(' ') }).catch(function () {}); };
+  K.forEach(function (k) { h[k] = function () { if (T[k] == null) T[k] = Date.now() - t0; if (k === 'playing' || k === 'error') setTimeout(send, 50); }; v.addEventListener(k, h[k]); });
+  setTimeout(send, 45000);
+}
+function recSrc(cam, file) { return 'api/recordings/play?id=' + encodeURIComponent(cam) + '&file=' + encodeURIComponent(file) + (HLSHEVC && /\.ts$/i.test(file) ? '&hls=1' : ''); }
+// native HLS that can also decode H.265 (iPhone, iPad, Mac): only these get the native path — a browser without an H.265 decoder
+// would play the sound with a black picture, so those keep the MP4 copy exactly as before
+var HLSHEVC = (function () { try { var v = document.createElement('video'); return !!v.canPlayType('application/vnd.apple.mpegurl') && !!v.canPlayType('video/mp4; codecs="hvc1.1.6.L150.90"'); } catch (e) { return false; } })();
 var HLSNAT = (function () { try { return !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl'); } catch (e) { return false; } })();
 function recPrepare(cam, file, at) {
   var v0 = $('#recv'); if (v0) { try { v0.removeAttribute('src'); v0.removeAttribute('data-src'); v0.poster = 'api/recordings/frame?id=' + encodeURIComponent(cam) + '&t=' + Math.round(at / 500) * 500; v0.load(); } catch (e) { /* */ } }   // the still picture of that moment shows while the hub works
@@ -19497,13 +19517,19 @@ function recPrepare(cam, file, at) {
   };
   tick();
 }
+// 0.7.248: when a screen can't show a recording as recorded, offer the compatible copy (converted to H.264 by the hub) — never automatic
+function recOfferFix(cam, file, at, why) {
+  recLoading(true, (why ? why + ' ' : '') + 'This screen couldn’t play the recording as it was recorded.');
+  var n = $('#recload'); if (!n) return;
+  n.insertAdjacentHTML('beforeend', '<div class="rec-fixbtns"><button class="btn sm" data-act="rec-compat" data-cam="' + esc(cam) + '" data-file="' + esc(file) + '" data-t="' + Math.round(at) + '">Play a compatible copy</button><button class="btn sm" data-act="rec-compat" data-all="1" data-cam="' + esc(cam) + '" data-file="' + esc(file) + '" data-t="' + Math.round(at) + '">Always for this camera (this visit)</button></div><small class="rec-fixnote">The compatible copy is converted to H.264 by the hub, so it takes a moment and is lower quality.</small>');
+}
 function recLoading(on, msg) {
   var w = $('.rec-video'); if (!w) return; var n = $('#recload');
   if (!n) { n = document.createElement('div'); n.id = 'recload'; n.className = 'recload'; w.appendChild(n); }
   var conv = on && !msg && S.recConv && Date.now() - S.recConv < 180e3; if (!on || msg) S.recConv = 0;
   n.className = 'recload' + (on ? ' on' : '') + (msg ? ' err' : ''); n.innerHTML = msg ? esc(msg) : on ? '<i class="glbar"><u></u></i><span>' + (conv ? 'Converting this recording so it plays here — up to a minute…' : 'Loading footage…') + '</span>' + (conv && S.recProbe && S.rec && S.recProbe[S.rec.cam] ? '<small style="opacity:.7;font-weight:500;font-size:11px">Camera records ' + esc(S.recProbe[S.rec.cam]) + '</small>' : '') : '';
 }
-document.addEventListener('playing', function (e) { if (e.target && e.target.id === 'recv') recLoading(false); }, true);
+document.addEventListener('playing', function (e) { if (e.target && e.target.id === 'recv') { recLoading(false); var v = e.target, f = S.rec && S.rec.seg && S.rec.seg.file; setTimeout(function () { var R = S.rec; if (v.isConnected && !v.paused && !v.videoWidth && R && R.seg && R.seg.file === f && !(S.recFix || {})[f]) recOfferFix(R.cam, f, R.at || recNow(), 'Only the sound is playing.'); }, 2500); } }, true);
 document.addEventListener('seeked', function (e) { if (e.target && e.target.id === 'recv') recLoading(false); }, true);
 document.addEventListener('loadeddata', function (e) { if (e.target && e.target.id === 'recv') recLoading(false); }, true);
 document.addEventListener('error', function (e) {
@@ -19512,7 +19538,7 @@ document.addEventListener('error', function (e) {
   // a hiccup while scrubbing (aborted or a damaged frame): quietly try again from the same moment, once
   if (code !== 4 && R && !(R.retry && Date.now() - R.retry < 4000)) { R.retry = Date.now(); var at = R.at || recNow(); v.removeAttribute('data-src'); setTimeout(function () { if (at) playAt(at + (code === 3 ? 1500 : 0)); }, 600); return; }
   // this browser can't decode the piece as recorded: have the hub convert it to plain H.264 once and play that instead
-  if (code === 4 && R && R.seg && R.seg.file && !(S.recFix = S.recFix || {})[R.seg.file] && u.indexOf('fix=1') < 0) { S.recFix[R.seg.file] = true; var at4 = R.at || recNow(); v.removeAttribute('data-src'); S.recConv = Date.now(); S.recFixCam = S.recFixCam || {}; S.recFixCam[R.cam] = (S.recFixCam[R.cam] | 0) + 1; recLoading(true); recPrepare(R.cam, R.seg.file, at4); return; }   /* only after two pieces in a row needed converting does this camera convert every piece (was: after one, for the whole visit — slow) */
+  if (code === 4 && R && R.seg && R.seg.file && !(S.recFix || {})[R.seg.file] && u.indexOf('fix=1') < 0) { v.removeAttribute('data-src'); return recOfferFix(R.cam, R.seg.file, R.at || recNow()); }   /* 0.7.248: converting is only done when chosen */
   fetch(u, { credentials: 'same-origin', headers: { Range: 'bytes=0-1' } }).then(function (r) { return r.ok ? null : r.text(); }).then(function (t) {
     var m = ''; try { m = t ? (JSON.parse(t).error || t) : ''; } catch (x) { m = t || ''; }
     if (/<html|<!doctype/i.test(m)) { var tt = /<title>([^<]*)<\/title>/i.exec(m); m = (tt ? tt[1] : 'the web server refused') + ' — the web server in front of the hub (Apache) turned the request away; it usually clears in a minute.'; }
@@ -19664,6 +19690,20 @@ function crReview(i) {
   var C = CRst(), L = C.sideEvs || [], e = L[i]; if (!e) return;
   C.revI = i; clipPop(e.cam, e.t, evLabel(e) + (e.desc ? ' · ' + e.desc : ''), { list: L, i: i, ev: e });
 }
+// 0.7.246: instant replay — the hub plays the recording into the camera engine and this window shows it with the same
+// player as live view, so it starts in about a second, even for something that happened moments ago.
+function cpReplay(o, t, fail) {
+  var box = o.querySelector('.cp-vid'); if (!box) return;
+  var prev = o._rp && o._rp.stream;
+  req('POST', 'api/recordings/replay', { id: o._cam, t: Math.round(t), prev: prev }).then(function (r) {
+    if (!document.body.contains(o)) { req('POST', 'api/recordings/replay/stop', { stream: r.stream }).catch(function () {}); return; }
+    o._rp = { stream: r.stream, start: r.start, t0: Date.now() };
+    box.innerHTML = '<iframe class="cp-live" src="cam/stream.html?src=' + encodeURIComponent(r.stream) + '&mode=webrtc,mse,hls,mjpeg&media=video,audio&r=' + Date.now() + '" allow="autoplay; fullscreen" title="Replay"></iframe><span class="cp-rpt"></span>';
+    clearInterval(o._clk); var tick = function () { var x = box.querySelector('.cp-rpt'); if (!x || !o._rp) return; x.textContent = new Date(o._rp.start + (Date.now() - o._rp.t0)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); };
+    tick(); o._clk = setInterval(tick, 1000);
+  }, function () { if (fail) fail(); });
+}
+function cpEnd(o) { if (!o) return; clearInterval(o._clk); if (o._rp) { req('POST', 'api/recordings/replay/stop', { stream: o._rp.stream }).catch(function () {}); o._rp = null; } }
 function clipPop(cam, t, label, nav) {
   if (!may('playback')) return;
   var d = dev(cam), o = document.createElement('div'); o.id = 'clippop'; o.setAttribute('role', 'dialog'); if (nav) o.className = 'review';
@@ -19672,10 +19712,16 @@ function clipPop(cam, t, label, nav) {
     (nav ? '<div class="cp-ft cp-nav"><button class="btn sm" data-act="cr-review" data-i="' + (nav.i + 1) + '"' + (nav.i + 1 < nav.list.length ? '' : ' disabled') + ' title="Older sighting (←)">‹ Older</button><span class="cp-pos">' + (nav.i + 1) + ' of ' + nav.list.length + '</span><button class="btn sm" data-act="cr-review" data-i="' + (nav.i - 1) + '"' + (nav.i > 0 ? '' : ' disabled') + ' title="Newer sighting (→)">Newer ›</button><span style="flex:1"></span>' +
       '<button class="btn sm" data-act="cp-bm" data-cam="' + esc(cam) + '" data-t="' + t + '">' + svg('star', 14) + 'Bookmark</button>' + (may('export') ? '<button class="btn sm" data-act="cp-save" data-cam="' + esc(cam) + '" data-t="' + t + '">' + svg('download', 14) + 'Save 30 s clip</button>' : '') + '<button class="btn sm" data-act="cp-all" data-t="' + (t - 3000) + '">' + svg('widgets', 14) + 'All cameras then</button><button class="btn sm" data-act="cp-follow" data-t="' + (t - 10000) + '" title="Follow this person across the cameras you picked">' + svg('spark', 14) + 'Follow</button></div>' : '') +
     '<div class="cp-ft"><button class="btn sm" data-act="clip-back" data-s="10">« 10 s</button><button class="btn sm" data-act="clip-back" data-s="-10">10 s »</button><span style="flex:1"></span><button class="btn sm" data-act="clip-full" data-cam="' + esc(cam) + '" data-t="' + t + '">Open in recordings</button></div></div>';
-  var old = $('#clippop'); if (old) old.remove(); document.body.appendChild(o);
-  o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
+  var old = $('#clippop'); if (old) { cpEnd(old); old.remove(); } document.body.appendChild(o);
+  o.addEventListener('click', function (e) { if (e.target === o) { cpEnd(o); o.remove(); } });
   var msg = function (m) { var x = o.querySelector('.cp-msg'); if (x) { x.textContent = m || ''; x.style.display = m ? '' : 'none'; } };
   var want = t - 5000;
+  // 0.7.246: instant replay through the camera engine first (starts in about a second, also for footage still being
+  // recorded); the old way — building a playable copy of the whole file — only if that fails
+  o._cam = cam; cpFileWay();   // 0.7.248: plays the recording itself (native HLS on Apple screens) — no engine replay, no converting
+  function cpFileWay() {
+  var box0 = o.querySelector('.cp-vid'); if (box0 && !box0.querySelector('#cpv')) box0.innerHTML = '<video id="cpv" playsinline controls autoplay muted></video><span class="cp-msg">Finding the recording…</span>';
+  var tList = Date.now();
   req('POST', 'api/recordings/list', { id: cam, day: ymd(t) }).then(function (r) {
     var it = r.items || [], segs = it.filter(function (x) { return x.kind === 'rec'; });
     var seg = segs.filter(function (x) { return want >= x.start && want < x.end; })[0] || segs.filter(function (x) { return x.start >= want && x.start - want < 120e3; })[0]
@@ -19685,15 +19731,22 @@ function clipPop(cam, t, label, nav) {
     // 0.7.210: one continuous timeline — the recording files of that day play back to back, so the end of a file goes
     // straight into the next and ±10 s crosses into the next / previous file (it used to stop at the end of one file).
     segs.sort(function (p, q) { return p.start - q.start; });
-    v._cam = cam; v._segs = seg.kind === 'rec' ? segs : [seg]; v._msg = msg;
+    v._cam = cam; v._segs = seg.kind === 'rec' ? segs : [seg]; v._msg = msg; v._listMs = Date.now() - tList;
     cpLoad(v, Math.max(0, v._segs.indexOf(seg)), Math.max(0, (Math.max(want, seg.start) - seg.start) / 1000));
-    v.addEventListener('ended', function () { if (v._i + 1 < v._segs.length) cpLoad(v, v._i + 1, 0); else msg('That’s the latest recording.'); });
+    v.addEventListener('ended', function () {
+      if (v._i + 1 < v._segs.length) return cpLoad(v, v._i + 1, 0);
+      // 0.7.253: the piece still being recorded was loaded as it stood then — fetch what has been recorded since and carry on
+      var d = v.duration || 0; if (v._segs[v._i] && v._segs[v._i].live && d && (!v._grew || d > v._grew + 2)) { v._grew = d; return cpLoad(v, v._i, d - 0.3); }
+      msg('That’s the latest recording.');
+    });
   }, function (e) { msg(e.message); });
+  }
 }
 // load recording file i of the clip window's day at sec seconds in (negative = from the end), keeping play/pause
 function cpLoad(v, i, sec) {
   var sg = v._segs[i]; if (!sg) return; var wasPaused = v.paused && v._i != null; v._i = i;
-  v.src = 'api/recordings/play?id=' + encodeURIComponent(v._cam) + '&file=' + encodeURIComponent(sg.file);
+  vodTime(v, 'event', sg.file, { list: v._listMs });
+  v.src = recSrc(v._cam, sg.file);
   v.addEventListener('loadedmetadata', function () { try { v.currentTime = sec < 0 ? Math.max(0, (v.duration || 0) + sec) : Math.min(sec, Math.max(0, (v.duration || 1) - 0.2)); } catch (e) {} if (v._msg) v._msg(''); if (!wasPaused) v.play().catch(function () {}); }, { once: true });
   v.addEventListener('error', function () { if (v._msg) v._msg('This recording can’t play here — open it in recordings.'); }, { once: true });
 }
@@ -19705,7 +19758,7 @@ function cpStep(v, s) {
   if (dur && to >= dur - 0.1 && v._i + 1 < v._segs.length) { cpLoad(v, v._i + 1, Math.max(0, to - dur)); return; }
   v.currentTime = Math.max(0, Math.min(to, dur ? dur - 0.1 : to));
 }
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var c = $('#clippop'); if (c) { c.remove(); e.stopPropagation(); } } }, true);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var c = $('#clippop'); if (c) { cpEnd(c); c.remove(); e.stopPropagation(); } } }, true);
 document.addEventListener('keydown', function (e) { var c = $('#clippop.review'); if (!c || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName)) return; var C = CRst(), i = (C.revI || 0) + (e.key === 'ArrowLeft' ? 1 : -1); if (i < 0 || i >= (C.sideEvs || []).length) return; e.preventDefault(); e.stopPropagation(); crReview(i); }, true);
 function wallClose() {
   if (!WALL) return;
@@ -20067,7 +20120,7 @@ function crSeek(t, keep) {
     if (tile) tile.classList.remove('nov');
     var go = function () { var ko = S.recKoff[seg.file] || 0; try { v.currentTime = Math.max(0, (C.t - seg.start) / 1000 - ko); } catch (e) {} v.playbackRate = C.speed; v.onseeked = function () { if (C.playing) setTimeout(function () { var fi = tile && tile.querySelector('.cr-frame'); if (fi && !v.paused) fi.classList.remove('on'); }, 350); }; if (C.playing) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); };
     if (S.recKoff[seg.file] == null) req('POST', 'api/recordings/offset', { id: cid, file: seg.file }).then(function (r) { S.recKoff[seg.file] = r.offset || 0; }, function () { S.recKoff[seg.file] = 0; });
-    if (!v._seg || v._seg.file !== seg.file) { v._seg = seg; v.src = 'api/recordings/play?id=' + encodeURIComponent(cid) + '&file=' + encodeURIComponent(seg.file); v.onloadedmetadata = go; v.onended = function () { crSeek(CRst().t + 1500); }; }
+    if (!v._seg || v._seg.file !== seg.file) { v._seg = seg; v.src = recSrc(cid, seg.file); v.onloadedmetadata = go; v.onended = function () { crSeek(CRst().t + 1500); }; }
     else go();
   });
   crTickPaint();
@@ -20115,8 +20168,7 @@ function crBlobToData(url, cb) { fetch(url, { credentials: 'same-origin' }).then
     if (!W || W.file !== R.seg.file) { W = { file: R.seg.file, fr: fr, ct: v.currentTime }; return; }
     if (v.currentTime - W.ct >= 3) {
       if (fr - W.fr < 3 && !(S.recFix || {})[R.seg.file]) {
-        S.recFix = S.recFix || {}; S.recFix[R.seg.file] = 1; toast('The picture froze — repairing this part of the video…');
-        var at = R.seg.start + (v.currentTime + (R.segOff || 0)) * 1000; R.seg = null; W = null; playAt(at); return;
+        var at = R.seg.start + (v.currentTime + (R.segOff || 0)) * 1000; W = { file: R.seg.file, fr: 1e12, ct: 1e12 }; try { v.pause(); } catch (e) { /* */ } recOfferFix(R.cam, R.seg.file, at, 'The picture froze here.'); return;   /* 0.7.248: offered, not automatic */
       }
       W = { file: R.seg.file, fr: fr, ct: v.currentTime };
     }
@@ -20314,7 +20366,7 @@ function watchLoad() {
     var v = $('#wpv'), m = $('#wpmsg'); if (!v) return;
     if (!seg) { if (m) m.textContent = 'This camera wasn’t recording then — here’s the snapshot.'; v.style.display = 'none'; return; }
     S.recKoff = S.recKoff || {};
-    var start = function () { var ko = S.recKoff[seg.file] || 0; v.onloadedmetadata = function () { try { v.currentTime = Math.max(0, (t - seg.start) / 1000 - ko); } catch (e) {} v.play().catch(function () {}); }; v.oncanplay = function () { var pic = $('.wp-pic'); if (pic) pic.style.opacity = 0; if (m) m.style.display = 'none'; }; v.src = 'api/recordings/play?id=' + encodeURIComponent(P.cam) + '&file=' + encodeURIComponent(seg.file); };
+    var start = function () { var ko = S.recKoff[seg.file] || 0; v.onloadedmetadata = function () { try { v.currentTime = Math.max(0, (t - seg.start) / 1000 - ko); } catch (e) {} v.play().catch(function () {}); }; v.oncanplay = function () { var pic = $('.wp-pic'); if (pic) pic.style.opacity = 0; if (m) m.style.display = 'none'; }; v.src = recSrc(P.cam, seg.file); };
     if (S.recKoff[seg.file] == null) req('POST', 'api/recordings/offset', { id: P.cam, file: seg.file }).then(function (r) { S.recKoff[seg.file] = r.offset || 0; start(); }, function () { S.recKoff[seg.file] = 0; start(); }); else start();
   };
   if (W.day && Date.now() - W.day.at < 60e3 && P.t < W.day.at) go(W.day);
@@ -21210,7 +21262,7 @@ function oldFootageCard() {
       var O = OLDF.open;
       h += '<div class="oldf-v"><select class="inp" data-oldf-day>' + (O.days || []).slice().reverse().map(function (d) { return '<option' + (d === O.day ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' +
         '<div class="oldf-pieces">' + (O.items ? (O.items.length ? O.items.map(function (it) { return '<button class="chip' + (O.file === it.file ? ' on' : '') + '" data-oldf-file="' + esc(it.file) + '">' + esc(clockText(it.start).replace(/:\d\d (AM|PM)/, ' $1')) + '</button>'; }).join('') : '<span class="hmut">No video that day</span>') : '<span class="hmut">Loading…</span>') + '</div>' +
-        (O.file ? '<video class="oldf-vid" controls autoplay playsinline src="api/recordings/play?id=' + encodeURIComponent(O.id) + '&file=' + encodeURIComponent(O.file) + (HLSNAT && /\.ts$/i.test(O.file) ? '&hls=1' : '') + '"></video>' : '') + '</div>';
+        (O.file ? '<video class="oldf-vid" controls autoplay playsinline src="api/recordings/play?id=' + encodeURIComponent(O.id) + '&file=' + encodeURIComponent(O.file) + (HLSHEVC && /\.ts$/i.test(O.file) ? '&hls=1' : '') + '"></video>' : '') + '</div>';
     }
     h += '</div>';
   });
